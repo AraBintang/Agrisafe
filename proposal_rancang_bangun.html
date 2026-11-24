@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Rancang Bangun Aplikasi AgriSafe AR</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 15mm 18mm 15mm;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  body {
+    color: #2c3e50;
+    line-height: 1.5;
+    font-size: 11pt;
+    margin: 0;
+    padding: 0;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 3px solid #2e7d32;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    color: #1b5e20;
+    font-size: 18pt;
+    margin: 0 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .header h2 {
+    color: #388e3c;
+    font-size: 13pt;
+    font-weight: 500;
+    margin: 0 0 10px 0;
+  }
+  .badge-tag {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #1b5e20;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 9pt;
+    font-weight: bold;
+    border: 1px solid #a5d6a7;
+  }
+  h3 {
+    color: #1b5e20;
+    font-size: 13pt;
+    border-left: 4px solid #2e7d32;
+    padding-left: 8px;
+    margin: 18px 0 10px 0;
+  }
+  h4 {
+    color: #2e7d32;
+    font-size: 11pt;
+    margin: 12px 0 6px 0;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px 0;
+    font-size: 9.5pt;
+  }
+  th, td {
+    border: 1px solid #c8e6c9;
+    padding: 8px 10px;
+    vertical-align: top;
+  }
+  th {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+    text-align: left;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td {
+    background-color: #fbfdfb;
+  }
+  ul, ol {
+    margin: 0 0 10px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  .highlight-box {
+    background-color: #f1f8e9;
+    border: 1px solid #c5e1a5;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 12px 0;
+  }
+  .page-break {
+    page-break-after: always;
+  }
+  .role-title {
+    font-weight: bold;
+    color: #1b5e20;
+  }
+  .footer-note {
+    font-size: 8.5pt;
+    color: #7f8c8d;
+    text-align: center;
+    margin-top: 25px;
+    border-top: 1px dashed #dcdde1;
+    padding-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Proposal &amp; Rencana Kerja Proyek</h1>
+  <h2>Rancang Bangun Aplikasi AgriSafe AR: Edukasi Keselamatan Kerja dan Teknik Penyemprotan Pestisida Berbasis WebAR</h2>
+  <span class="badge-tag">Platform: Web App (WebAR Tanpa Instalasi)</span> &nbsp;
+  <span class="badge-tag">Tim Pengembang: 4 Anggota Terintegrasi</span>
+</div>
+
+<h3>1. Ringkasan &amp; Gambaran Sistem</h3>
+<p>
+  <strong>AgriSafe AR</strong> adalah aplikasi edukasi interaktif berbasis web (Web App) yang dirancang untuk meningkatkan kesadaran keselamatan kerja (K3) serta teknik penyemprotan pestisida yang aman bagi petani dan praktisi pertanian. Aplikasi ini menggunakan teknologi <strong>WebAR (Web-based Augmented Reality)</strong>, memungkinkan pengguna memvisualisasikan model 3D simulasi alat pelindung diri (APD) dan simulasi arah angin secara langsung melalui browser smartphone (Chrome/Safari) <strong>tanpa perlu mengunduh atau menginstal aplikasi dari Play Store/App Store</strong>.
+</p>
+
+<div class="highlight-box">
+  <strong>8 Fitur Utama Aplikasi AgriSafe AR:</strong>
+  <ol style="margin-top: 6px; margin-bottom: 0;">
+    <li><strong>Beranda:</strong> Pusat navigasi utama antarmuka pengguna dengan akses cepat ke seluruh materi.</li>
+    <li><strong>Materi Edukasi:</strong> Panduan komprehensif bahaya pestisida dan SOP keselamatan kerja (K3).</li>
+    <li><strong>Simulasi AR:</strong> Visualisasi 3D perlengkapan APD petani menggunakan kamera HP secara real-time.</li>
+    <li><strong>Simulasi Arah Angin:</strong> Edukasi arah hembusan angin saat penyemprotan guna menghindari paparan pestisida ke tubuh.</li>
+    <li><strong>Panduan APD:</strong> Spesifikasi wajib masker, kacamata goggle, sarung tangan, pakaian khusus, dan sepatu boot.</li>
+    <li><strong>Kuis Interaktif:</strong> Evaluasi pemahaman pengguna seputar keselamatan kerja pestisida.</li>
+    <li><strong>Hasil Evaluasi:</strong> Skor otomatis, indikator kelulusan, dan rekomendasi tindak lanjut materi.</li>
+    <li><strong>Profil Pengguna:</strong> Penyimpanan riwayat skor kuis dan status pembelajaran secara lokal (LocalStorage).</li>
+  </ol>
+</div>
+
+<h3>2. Pembagian Kerja Tim (4 Anggota: Sistem &amp; Publikasi Ilmiah)</h3>
+<p>
+  Untuk memastikan beban kerja seimbang dan seluruh anggota memiliki kontribusi nyata, setiap anggota bertanggung jawab atas <strong>1 modul fungsional sistem</strong> dan <strong>1 bagian penulisan buku laporan / jurnal ilmiah</strong>:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 18%;">Anggota Tim</th>
+      <th style="width: 42%;">Tanggung Jawab Sistem (Web App)</th>
+      <th style="width: 40%;">Tanggung Jawab Jurnal / Buku Laporan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <span class="role-title">Orang 1</span><br>
+        <em>Frontend &amp; Edukasi</em>
+      </td>
+      <td>
+        • Membangun struktur tata letak dasar web responsif.<br>
+        • Mengembangkan Halaman Beranda (Menu 1) &amp; Materi Edukasi (Menu 2).<br>
+        • Mengembangkan Halaman Panduan APD (Menu 5).
+      </td>
+      <td>
+        <strong>Bab 1 &amp; Bab 2 (Pendahuluan &amp; Tinjauan Pustaka)</strong><br>
+        • Latar belakang keselamatan kerja petani &amp; urgensi K3.<br>
+        • Rumusan masalah, batasan masalah, dan tujuan proyek.<br>
+        • Kajian literatur terkait WebAR dan bahaya pestisida.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <span class="role-title">Orang 2</span><br>
+        <em>Core WebAR &amp; Simulasi</em>
+      </td>
+      <td>
+        • Mengintegrasikan pustaka WebAR (A-Frame / AR.js / Model-Viewer).<br>
+        • Integrasi aset 3D petani ber-APD ke dalam kamera (Menu 3).<br>
+        • Mengembangkan interaksi simulasi arah angin (Menu 4).
+      </td>
+      <td>
+        <strong>Bab 3 (Metodologi &amp; Arsitektur Sistem)</strong><br>
+        • Metode pengembangan sistem (Agile / Waterfall).<br>
+        • Perancangan diagram alur (Flowchart, Use Case).<br>
+        • Analisis arsitektur WebAR, marker tracking, dan komputasi browser.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <span class="role-title">Orang 3</span><br>
+        <em>Logika Kuis &amp; Evaluasi</em>
+      </td>
+      <td>
+        • Mengembangkan modul kuis interaktif (Menu 6).<br>
+        • Membangun algoritma penghitungan skor otomatis (Menu 7).<br>
+        • Membuat efek visual/feedback jawaban benar/salah.
+      </td>
+      <td>
+        <strong>Bab 4 (Implementasi Sistem &amp; Antarmuka)</strong><br>
+        • Dokumentasi teknis kode program (HTML, CSS, JS).<br>
+        • Penjelasan implementasi setiap antarmuka menu.<br>
+        • Dokumentasi logika evaluasi skor kuis.
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <span class="role-title">Orang 4</span><br>
+        <em>Data, QA &amp; Pengujian</em>
+      </td>
+      <td>
+        • Mengembangkan halaman Profil &amp; LocalStorage riwayat (Menu 8).<br>
+        • Melakukan pengujian fungsionalitas lintas perangkat (Android &amp; iOS).<br>
+        • Optimasi ukuran aset gambar dan 3D agar web dimuat cepat.
+      </td>
+      <td>
+        <strong>Bab 5 &amp; Penutup (Hasil Pengujian &amp; Kesimpulan)</strong><br>
+        • Pengujian fungsionalitas (Black Box Testing).<br>
+        • Pengujian kegunaan pengguna (System Usability Scale - SUS).<br>
+        • Kesimpulan akhir, saran pengembangan, dan kompilasi sitasi.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h3>3. Pemilihan Perangkat Lunak Minimalis (Hemat Sumber Daya Laptop)</h3>
+<p>
+  Guna mengatasi keterbatasan spesifikasi laptop anggota tim, seluruh alur kerja dirancang <strong>ringan, bebas instalasi aplikasi berat (tanpa Android Studio, Unity, maupun Blender lokal)</strong>:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Kategori</th>
+      <th style="width: 35%;">Perangkat Lunak / Tool</th>
+      <th style="width: 40%;">Alasan &amp; Keunggulan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Code Editor</strong></td>
+      <td>VS Code atau Sublime Text</td>
+      <td>Sangat hemat RAM (&lt; 200 MB), tidak membebani prosesor laptop.</td>
+    </tr>
+    <tr>
+      <td><strong>Frontend Stack</strong></td>
+      <td>HTML5, CSS3, Modern JavaScript</td>
+      <td>Tidak memerlukan instalasi Node.js atau bundler yang rumit; dapat langsung dijalankan di browser.</td>
+    </tr>
+    <tr>
+      <td><strong>WebAR Engine</strong></td>
+      <td>A-Frame + AR.js / Google Model-Viewer</td>
+      <td>Pustaka berbasis script CDN langsung dari browser, mendukung deteksi kamera HP tanpa kompilasi APK.</td>
+    </tr>
+    <tr>
+      <td><strong>Pengelolaan Aset 3D</strong></td>
+      <td>Sketchfab (CC0) &amp; Web Tool gltf.report</td>
+      <td>Menggunakan model 3D siap pakai format .glb low-poly. Optimasi dan kompresi dilakukan via browser tanpa perlu membuka Blender.</td>
+    </tr>
+    <tr>
+      <td><strong>Kolaborasi Jurnal</strong></td>
+      <td>Google Docs &amp; Google Drive</td>
+      <td>Pengerjaan tulisan laporan bersama secara real-time, tersimpan otomatis di cloud, beban laptop 0%.</td>
+    </tr>
+    <tr>
+      <td><strong>Hosting &amp; Deployment</strong></td>
+      <td>GitHub Pages / Vercel (Gratis)</td>
+      <td>Menyediakan domain HTTPS otomatis secara gratis (protokol HTTPS wajib agar browser mengizinkan akses kamera).</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4. Jadwal &amp; Timeline Pelaksanaan Proyek (4 Minggu)</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 15%;">Fase</th>
+      <th style="width: 45%;">Aktivitas Tim Sistem</th>
+      <th style="width: 40%;">Aktivitas Tim Laporan &amp; Jurnal</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Minggu 1</strong><br>Inisiasi &amp; Fondasi</td>
+      <td>
+        • Pembuatan repository GitHub &amp; template struktur web.<br>
+        • Pencarian model 3D APD (.glb) &amp; marker AR.<br>
+        • Penyusunan wireframe antarmuka 8 menu.
+      </td>
+      <td>
+        • Penyusunan Bab 1 (Latar Belakang &amp; Tujuan).<br>
+        • Pengumpulan 10+ jurnal referensi keselamatan kerja pertanian.<br>
+        • Penyusunan Bab 2 (Tinjauan Pustaka).
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Minggu 2</strong><br>Pengembangan Fitur</td>
+      <td>
+        • Koding menu Edukasi &amp; Panduan APD (Orang 1).<br>
+        • Integrasi kamera AR &amp; model 3D (Orang 2).<br>
+        • Koding modul kuis &amp; simulasi arah angin (Orang 3 &amp; 2).
+      </td>
+      <td>
+        • Penyusunan Bab 3 (Metodologi Penelitian).<br>
+        • Pembuatan diagram alur (Flowchart &amp; Use Case).<br>
+        • Dokumentasi spesifikasi arsitektur WebAR.
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Minggu 3</strong><br>Integrasi &amp; QA</td>
+      <td>
+        • Penggabungan seluruh halaman menjadi Single Page Application.<br>
+        • Pembuatan menu Profil &amp; LocalStorage riwayat (Orang 4).<br>
+        • Pengujian di berbagai perangkat smartphone pengguna.
+      </td>
+      <td>
+        • Penyusunan Bab 4 (Hasil Implementasi &amp; Tangkapan Layar).<br>
+        • Pelaksanaan kuesioner pengujian usabilitas (SUS).<br>
+        • Pencatatan hasil Black Box Testing.
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Minggu 4</strong><br>Finalisasi &amp; Publikasi</td>
+      <td>
+        • Bug fixing &amp; optimasi kecepatan muat halaman.<br>
+        • Deployment final ke GitHub Pages (Production).<br>
+        • Pengujian live demo bersama seluruh anggota.
+      </td>
+      <td>
+        • Penyusunan Bab 5 (Pembahasan &amp; Kesimpulan).<br>
+        • Format tata letak dokumen (sesuai template kampus/jurnal).<br>
+        • Penyusunan materi presentasi &amp; demonstrasi proyek.
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="footer-note">
+  Dokumen Rencana Kerja Proyek AgriSafe AR &copy; 2026 &bull; Dibuat untuk Tim Pengembang Mahasiswa &bull; Siap didistribusikan kepada Dosen Pembimbing dan Anggota Tim
+</div>
+
+</body>
+</html>
