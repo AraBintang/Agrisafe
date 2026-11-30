@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="100%" height="100%">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff176"/>
+      <stop offset="40%" stop-color="#fbc02d"/>
+      <stop offset="100%" stop-color="#f57f17"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Sparkles -->
+  <polygon points="30,30 33,20 36,30 46,33 36,36 33,46 30,36 20,33" fill="#ffe082"/>
+  <polygon points="128,25 130,17 132,25 140,27 132,29 130,37 128,29 120,27" fill="#ffe082"/>
+  <polygon points="135,80 137,74 139,80 145,82 139,84 137,90 135,84 129,82" fill="#ffe082"/>
+
+  <!-- Trophy Cup -->
+  <g transform="translate(10, 5)">
+    <!-- Base -->
+    <rect x="45" y="115" width="50" height="14" rx="4" fill="#5d4037"/>
+    <rect x="40" y="125" width="60" height="12" rx="3" fill="#3e2723"/>
+    
+    <!-- Stem -->
+    <path d="M62 90 L78 90 L74 115 L66 115 Z" fill="url(#goldGrad)"/>
+    <ellipse cx="70" cy="115" rx="8" ry="3" fill="#f57f17"/>
+
+    <!-- Handles -->
+    <path d="M38 42 C18 42 16 75 42 80 L44 72 C28 68 28 50 42 48 Z" fill="url(#goldGrad)"/>
+    <path d="M102 42 C122 42 124 75 98 80 L96 72 C112 68 112 50 98 48 Z" fill="url(#goldGrad)"/>
+
+    <!-- Main Cup Body -->
+    <path d="M38 35 Q70 30 102 35 L96 78 Q70 95 44 78 Z" fill="url(#goldGrad)" stroke="#f57f17" stroke-width="1.5"/>
+    <!-- Rim -->
+    <ellipse cx="70" cy="35" rx="32" ry="7" fill="#fff59d"/>
+    <ellipse cx="70" cy="35" rx="27" ry="5" fill="#fbc02d"/>
+    
+    <!-- Star on Cup -->
+    <polygon points="70,50 73,59 82,59 75,64 78,73 70,68 62,73 65,64 58,59 67,59" fill="#ffffff" opacity="0.95"/>
+  </g>
+</svg>
