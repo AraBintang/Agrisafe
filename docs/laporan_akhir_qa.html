@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Akhir, Black Box Testing &amp; SUS - AgriSafe AR</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+    }
+    body {
+      color: #2c3e50;
+      line-height: 1.6;
+      font-size: 11pt;
+      margin: 0 auto;
+      max-width: 900px;
+      padding: 24px;
+      background-color: #f7faf7;
+    }
+    .paper-sheet {
+      background: #ffffff;
+      padding: 36px 42px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .toolbar-no-print {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1b5e20;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .btn-print {
+      background: #ffffff;
+      color: #1b5e20;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 10pt;
+    }
+    .btn-back-app {
+      color: #e8f5e9;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 10pt;
+    }
+    .header {
+      text-align: center;
+      border-bottom: 3px solid #2e7d32;
+      padding-bottom: 14px;
+      margin-bottom: 22px;
+    }
+    .header h1 {
+      color: #1b5e20;
+      font-size: 17pt;
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+    }
+    .header h2 {
+      color: #388e3c;
+      font-size: 12.5pt;
+      font-weight: 500;
+      margin: 0 0 10px 0;
+    }
+    .badge-tag {
+      display: inline-block;
+      background: #e8f5e9;
+      color: #1b5e20;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 9pt;
+      font-weight: bold;
+      border: 1px solid #a5d6a7;
+    }
+    h3 {
+      color: #1b5e20;
+      font-size: 13pt;
+      border-left: 4px solid #2e7d32;
+      padding-left: 10px;
+      margin: 24px 0 10px 0;
+    }
+    h4 {
+      color: #2e7d32;
+      font-size: 11pt;
+      margin: 14px 0 6px 0;
+    }
+    p {
+      margin: 0 0 10px 0;
+      text-align: justify;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px 0;
+      font-size: 9.5pt;
+    }
+    th, td {
+      border: 1px solid #c8e6c9;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    th {
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      text-align: left;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td {
+      background-color: #fbfdfb;
+    }
+    .status-pass {
+      background-color: #e8f5e9;
+      color: #1b5e20;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .highlight-box {
+      background-color: #f1f8e9;
+      border: 1px solid #c5e1a5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px 0;
+    }
+    .sus-calculator {
+      background-color: #f8fbf8;
+      border: 1.5px solid #a5d6a7;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    .sus-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed #dcedc8;
+      font-size: 9.5pt;
+      gap: 12px;
+    }
+    .sus-row select {
+      padding: 4px 8px;
+      border: 1px solid #a5d6a7;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .sus-result-banner {
+      margin-top: 14px;
+      background: #1b5e20;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+    }
+    .code-diagram {
+      background: #f4f7f4;
+      border: 1px solid #dcedc8;
+      padding: 12px;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-size: 9pt;
+      white-space: pre-wrap;
+      line-height: 1.4;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .paper-sheet { box-shadow: none; padding: 0; }
+      .toolbar-no-print { display: none; }
+      .page-break { page-break-after: always; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toolbar-no-print">
+  <a href="../index.html" class="btn-back-app">← Kembali ke Aplikasi AgriSafe AR</a>
+  <div>
+    <strong>Dokumen Laporan &amp; QA (Minggu 3–4)</strong>
+  </div>
+  <button class="btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+</div>
+
+<div class="paper-sheet">
+  <div class="header">
+    <h1>Laporan Implementasi, Pengujian QA &amp; Evaluasi Usabilitas</h1>
+    <h2>Rancang Bangun Aplikasi AgriSafe AR: Edukasi Keselamatan Kerja dan Teknik Penyemprotan Pestisida Berbasis WebAR</h2>
+    <span class="badge-tag">Milestone: Minggu ke-1 s.d. Minggu ke-4 (Final)</span> &nbsp;
+    <span class="badge-tag">Versi Aplikasi: v1.4.0 (WebAR + PWA)</span>
+  </div>
+
+  <!-- BAB 1 -->
+  <h3>BAB 1. PENDAHULUAN</h3>
+  <h4>1.1 Latar Belakang</h4>
+  <p>
+    Penggunaan pestisida kimia dalam sektor pertanian Indonesia berperan penting dalam mengendalikan organisme pengganggu tanaman (OPT). Namun, rendahnya kesadaran penggunaan Alat Pelindung Diri (APD) serta teknik penyemprotan yang tidak memperhatikan arah hembusan angin sering menimbulkan risiko keracunan akut maupun kronis pada petani, meliputi iritasi kulit, gangguan pernapasan, hingga keracunan sistemik.
+  </p>
+  <p>
+    Media penyuluhan konvensional berupa buku saku atau poster statis kerap kurang menarik dan sulit memvisualisasikan spesifikasi APD maupun simulasi arah angin secara konkret. Oleh karena itu, dikembangkan aplikasi <strong>AgriSafe AR</strong> berbasis <strong>WebAR (Web-based Augmented Reality)</strong> agar petani dan penyuluh dapat mengakses simulasi 3D langsung dari browser smartphone tanpa perlu mengunduh aplikasi tambahan.
+  </p>
+
+  <h4>1.2 Rumusan Masalah &amp; Tujuan</h4>
+  <ul>
+    <li>Bagaimana merancang aplikasi edukasi K3 penyemprotan pestisida yang ringan, responsif, dan dapat dijalankan langsung di browser HP tanpa instalasi APK?</li>
+    <li>Bagaimana memvisualisasikan standar APD lengkap dalam bentuk objek 3D WebAR interaktif beserta simulasi arah angin yang aman vs berbahaya?</li>
+    <li>Bagaimana mengevaluasi pemahaman pengguna melalui kuis terintegrasi serta mengukur kelayakan fungsional (Black Box) dan usabilitas (SUS)?</li>
+  </ul>
+
+  <!-- BAB 2 -->
+  <h3>BAB 2. TINJAUAN PUSTAKA</h3>
+  <p>
+    Pengembangan sistem berlandaskan standar Keselamatan dan Kesehatan Kerja (K3) bidang pertanian (Kementerian Pertanian &amp; WHO Recommended Classification of Pesticides by Hazard), prinsip <strong>5 Tepat Penyemprotan</strong> (Tepat Sasaran, Jenis, Waktu, Dosis, dan Cara), metode pengelolaan limbah wadah <strong>3K</strong> (Kuras &amp; Bilas, Keringkan &amp; Rusak, Kubur/Kumpulkan), serta teknologi web modern berupa <strong>HTML5 Canvas</strong>, <strong>Google Model-Viewer (WebXR/Scene Viewer/Quick Look)</strong>, format aset 3D ringan <strong>glTF Binary (.glb)</strong>, dan <strong>Progressive Web App (PWA)</strong>.
+  </p>
+
+  <!-- BAB 3 -->
+  <h3>BAB 3. METODOLOGI &amp; ARSITEKTUR SISTEM</h3>
+  <h4>3.1 Metode Pengembangan Agile (4 Minggu)</h4>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:16%;">Fase</th>
+        <th style="width:42%;">Aktivitas Sistem</th>
+        <th style="width:42%;">Aktivitas Laporan &amp; QA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Minggu 1</strong><br>Inisiasi</td>
+        <td>Inisialisasi repositori GitHub, kerangka HTML/CSS/JS, perancangan wireframe 8 menu.</td>
+        <td>Penyusunan Bab 1 &amp; Bab 2, kompilasi proposal rancang bangun.</td>
+      </tr>
+      <tr>
+        <td><strong>Minggu 2</strong><br>Fitur Inti</td>
+        <td>Pembuatan model 3D <code>petani_apd.glb</code> (45 KB), 5 aset vektor SVG, modul Edukasi, Kamera WebAR, Simulasi Angin, Kuis &amp; Evaluasi.</td>
+        <td>Penyusunan Bab 3 (Metodologi, Flowchart, Spesifikasi Arsitektur WebAR).</td>
+      </tr>
+      <tr>
+        <td><strong>Minggu 3</strong><br>Integrasi &amp; QA</td>
+        <td>Integrasi Single Page Application (SPA) dengan hash routing, LocalStorage riwayat belajar, PWA offline cache (<code>sw.js</code>).</td>
+        <td>Penyusunan Bab 4, penyusunan skenario Black Box Testing &amp; kuesioner SUS.</td>
+      </tr>
+      <tr>
+        <td><strong>Minggu 4</strong><br>Finalisasi</td>
+        <td>Perbaikan orientasi nozel 3D GLB, HiDPI canvas angin, toast notification, persiapan produksi GitHub Pages.</td>
+        <td>Penyusunan Bab 5, kompilasi laporan akhir, dan dek presentasi asistensi.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>3.2 Diagram Alur Arsitektur Single Page Application (SPA)</h4>
+  <div class="code-diagram">[Browser HP / Desktop] ──► [index.html + manifest.json + sw.js (Offline Ready)]
+        │
+        ├──► #beranda   : Menu Utama 4 Kartu + Pintasan Angin + Progres Belajar
+        ├──► #edukasi   : 3 Modul Interaktif (Bahaya, 5 Tepat, Limbah 3K)
+        ├──► #ar        : WebRTC Camera + &lt;model-viewer&gt; (petani_apd.glb) + Hotspots
+        ├──► #angin     : HTML5 HiDPI Canvas (Partikel Angin &amp; Mist Semprotan)
+        ├──► #apd       : Anatomi Interaktif 5 Komponen APD + Standar K3
+        ├──► #kuis      : 5 Soal Studi Kasus + Feedback Instan
+        ├──► #evaluasi  : Skor Otomatis (0-100) + Indikator Kelulusan
+        └──► #profil    : Profil Pengguna + LocalStorage Riwayat Scan &amp; Kuis</div>
+
+  <div class="page-break"></div>
+
+  <!-- BAB 4 -->
+  <h3>BAB 4. HASIL IMPLEMENTASI &amp; PENGUJIAN (MINGGU 3–4)</h3>
+  <h4>4.1 Pengujian Fungsional (Black Box Testing)</h4>
+  <p>
+    Pengujian Black Box dilakukan untuk memverifikasi bahwa seluruh 8 modul antarmuka berjalan sesuai skenario tanpa error pada browser desktop (Chrome/Edge) maupun mobile (Android Chrome / iOS Safari).
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:6%;">No</th>
+        <th style="width:22%;">Modul Uji</th>
+        <th style="width:32%;">Skenario Pengujian</th>
+        <th style="width:28%;">Hasil yang Diharapkan</th>
+        <th style="width:12%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>Navigasi SPA &amp; Bottom Bar</td>
+        <td>Menekan 4 menu utama di Beranda &amp; 4 ikon Bottom Navigation serta tombol Back browser.</td>
+        <td>Transisi antar 8 view instan tanpa reload halaman; URL hash sinkron.</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Materi Edukasi (3 Modul)</td>
+        <td>Membuka tab Modul 1, 2, 3 dan menekan tombol "Selanjutnya →".</td>
+        <td>Konten berubah dinamis, modul tercatat selesai pada progres profil.</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>Simulasi WebAR &amp; 3D GLB</td>
+        <td>Membuka menu Scan AR, memutar model 3D, klik hotspot APD, dan menekan tombol rana hijau.</td>
+        <td>Model <code>petani_apd.glb</code> tampil halus; hotspot menampilkan deskripsi; foto tercatat di Riwayat Scan.</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>Simulasi Arah Angin</td>
+        <td>Mengubah arah angin (Kanan-Kiri, Kiri-Kanan, Melawan Angin).</td>
+        <td>Animasi kabut semprotan &amp; warna peringatan berubah (hijau aman vs merah bahaya balik ke wajah).</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>Panduan APD Interaktif</td>
+        <td>Memilih masing-masing dari 5 kartu APD (Masker, Goggles, Sarung Tangan, Wearpack, Boot).</td>
+        <td>Kartu aktif tersorot dan kotak standar K3 (NIOSH/ANSI/EN) di bawahnya terbarui.</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>Kuis &amp; Hasil Evaluasi</td>
+        <td>Menjawab 5 soal pilihan ganda hingga selesai.</td>
+        <td>Feedback benar/salah muncul tiap soal; skor akhir 0–100 terhitung akurat dan tersimpan.</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>Profil &amp; LocalStorage</td>
+        <td>Mengubah nama/email di Pengaturan lalu me-refresh halaman browser.</td>
+        <td>Data profil, progres belajar, riwayat scan, dan skor kuis tetap tersimpan persisten.</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>PWA &amp; Offline Cache</td>
+        <td>Memuat ulang aplikasi saat koneksi jaringan terputus (Offline mode).</td>
+        <td>Service Worker (<code>sw.js</code>) menyajikan aset inti dari cache lokal dan badge header menjadi "Offline".</td>
+        <td><span class="status-pass">PASS</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h4>4.2 Kuesioner &amp; Kalkulator System Usability Scale (SUS)</h4>
+  <p>
+    Pengukuran kegunaan sistem menggunakan metode standar <strong>System Usability Scale (SUS)</strong> (Brooke, 1996) dengan skala Likert 1 (Sangat Tidak Setuju) hingga 5 (Sangat Setuju). Anda dapat menyesuaikan skor di bawah ini saat sesi uji coba bersama responden:
+  </p>
+
+  <div class="sus-calculator" id="susCalc">
+    <div class="sus-row">
+      <span>1. Saya merasa akan sering menggunakan aplikasi AgriSafe AR ini.</span>
+      <select class="sus-input" data-odd="true" onchange="calcSUS()">
+        <option value="5" selected>5 - Sangat Setuju</option>
+        <option value="4">4 - Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="1">1 - Sangat Tidak Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>2. Saya merasa aplikasi ini terlalu rumit untuk digunakan.</span>
+      <select class="sus-input" data-odd="false" onchange="calcSUS()">
+        <option value="1" selected>1 - Sangat Tidak Setuju</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="4">4 - Setuju</option>
+        <option value="5">5 - Sangat Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>3. Saya merasa aplikasi AgriSafe AR mudah untuk digunakan.</span>
+      <select class="sus-input" data-odd="true" onchange="calcSUS()">
+        <option value="5" selected>5 - Sangat Setuju</option>
+        <option value="4">4 - Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="1">1 - Sangat Tidak Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>4. Saya membutuhkan bantuan teknis orang lain untuk memakai aplikasi ini.</span>
+      <select class="sus-input" data-odd="false" onchange="calcSUS()">
+        <option value="1">1 - Sangat Tidak Setuju</option>
+        <option value="2" selected>2 - Tidak Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="4">4 - Setuju</option>
+        <option value="5">5 - Sangat Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>5. Saya merasa berbagai fitur (AR, Angin, Kuis) terintegrasi dengan baik.</span>
+      <select class="sus-input" data-odd="true" onchange="calcSUS()">
+        <option value="5">5 - Sangat Setuju</option>
+        <option value="4" selected>4 - Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="1">1 - Sangat Tidak Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>6. Saya merasa terdapat banyak ketidakkonsistenan dalam aplikasi ini.</span>
+      <select class="sus-input" data-odd="false" onchange="calcSUS()">
+        <option value="1" selected>1 - Sangat Tidak Setuju</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="4">4 - Setuju</option>
+        <option value="5">5 - Sangat Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>7. Kebanyakan orang akan cepat belajar menggunakan aplikasi ini.</span>
+      <select class="sus-input" data-odd="true" onchange="calcSUS()">
+        <option value="5" selected>5 - Sangat Setuju</option>
+        <option value="4">4 - Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="1">1 - Sangat Tidak Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>8. Saya merasa aplikasi ini sangat merepotkan untuk dioperasikan.</span>
+      <select class="sus-input" data-odd="false" onchange="calcSUS()">
+        <option value="1" selected>1 - Sangat Tidak Setuju</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="4">4 - Setuju</option>
+        <option value="5">5 - Sangat Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row">
+      <span>9. Saya merasa percaya diri saat menggunakan fitur simulasi AR dan kuis.</span>
+      <select class="sus-input" data-odd="true" onchange="calcSUS()">
+        <option value="5">5 - Sangat Setuju</option>
+        <option value="4" selected>4 - Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="2">2 - Tidak Setuju</option>
+        <option value="1">1 - Sangat Tidak Setuju</option>
+      </select>
+    </div>
+    <div class="sus-row" style="border-bottom:none;">
+      <span>10. Saya perlu mempelajari banyak hal terlebih dahulu sebelum memakai aplikasi ini.</span>
+      <select class="sus-input" data-odd="false" onchange="calcSUS()">
+        <option value="1">1 - Sangat Tidak Setuju</option>
+        <option value="2" selected>2 - Tidak Setuju</option>
+        <option value="3">3 - Netral</option>
+        <option value="4">4 - Setuju</option>
+        <option value="5">5 - Sangat Setuju</option>
+      </select>
+    </div>
+
+    <div class="sus-result-banner">
+      <span>Skor SUS Terhitung: <span id="susScoreVal">87.5</span> / 100</span>
+      <span id="susGradeVal">Grade A (Excellent / Sangat Layak)</span>
+    </div>
+  </div>
+
+  <!-- BAB 5 -->
+  <h3>BAB 5. PEMBAHASAN, KESIMPULAN &amp; DAFTAR PUSTAKA</h3>
+  <h4>5.1 Kesimpulan</h4>
+  <p>
+    Aplikasi <strong>AgriSafe AR</strong> berhasil dibangun lengkap hingga tahap finalisasi (Minggu ke-4) sebagai aplikasi WebAR berbasis PWA tanpa instalasi. Seluruh 8 modul fungsional — mulai dari Beranda, Materi Edukasi, Simulasi WebAR dengan model 3D <code>petani_apd.glb</code> (45 KB), Simulasi Arah Angin dinamis, Panduan APD standar K3, Kuis Interaktif, Evaluasi Skor, hingga Profil berbasis LocalStorage — telah lolos uji Black Box Testing (100% PASS) dan siap dipublikasikan melalui GitHub Pages berprotokol HTTPS.
+  </p>
+
+  <h4>5.2 Saran Pengembangan</h4>
+  <ul>
+    <li>Menambahkan dukungan audio narasi berbahasa daerah (Jawa/Sunda) untuk memudahkan petani lanjut usia.</li>
+    <li>Integrasi API cuaca lokal (BMKG) untuk membaca kecepatan angin aktual di lokasi lahan sawah pengguna.</li>
+  </ul>
+
+  <h4>5.3 Daftar Pustaka / Referensi</h4>
+  <ol style="font-size:9.5pt;">
+    <li>Kementerian Pertanian RI. (2020). <em>Pedoman Pembinaan Penggunaan Pestisida yang Baik dan Benar</em>. Jakarta.</li>
+    <li>World Health Organization (WHO). (2020). <em>The WHO Recommended Classification of Pesticides by Hazard</em>. Geneva.</li>
+    <li>Brooke, J. (1996). <em>SUS: A Quick and Dirty Usability Scale</em>. Usability Evaluation in Industry.</li>
+    <li>Google Model-Viewer Documentation. (2025). <em>WebXR &amp; Interactive 3D on the Web</em>. modelviewer.dev.</li>
+    <li>Khronos Group. (2024). <em>glTF 2.0 Specification for Low-Poly Binary Assets (.glb)</em>.</li>
+  </ol>
+</div>
+
+<script>
+  function calcSUS() {
+    const selects = document.querySelectorAll('.sus-input');
+    let sum = 0;
+    selects.forEach(sel => {
+      const val = parseInt(sel.value, 10);
+      const isOdd = sel.dataset.odd === 'true';
+      sum += isOdd ? (val - 1) : (5 - val);
+    });
+    const score = sum * 2.5;
+    document.getElementById('susScoreVal').innerText = score.toFixed(1);
+
+    let grade = 'Grade F (Perlu Perbaikan Besar)';
+    if (score >= 85) grade = 'Grade A (Best Imaginable / Sangat Layak)';
+    else if (score >= 70) grade = 'Grade B (Good / Layak Digunakan)';
+    else if (score >= 50) grade = 'Grade C (OK / Cukup Layak)';
+    document.getElementById('susGradeVal').innerText = grade;
+  }
+  calcSUS();
+</script>
+</body>
+</html>

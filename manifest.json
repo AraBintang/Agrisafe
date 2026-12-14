@@ -1,0 +1,19 @@
+{
+  "name": "AgriSafe AR - Edukasi K3 Pestisida WebAR",
+  "short_name": "AgriSafe AR",
+  "description": "Aplikasi edukasi keselamatan kerja dan teknik penyemprotan pestisida berbasis WebAR tanpa instalasi.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7faf7",
+  "theme_color": "#2e7d32",
+  "orientation": "portrait",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "assets/images/leaf_logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,399 +1,581 @@
 """
-Generates a low-poly 3D model (.glb) of a farmer wearing full APD (PPE):
-- Yellow Hazmat / Wearpack suit
-- Protective Hood
-- Safety Goggles (Kacamata Pelindung)
-- Chemical Respirator / Mask (Masker/Respirator)
-- Chemical-resistant Nitrile Gloves (Sarung Tangan)
-- Heavy Rubber Boots (Sepatu Boot)
-- Blue Agricultural Backpack Sprayer with Spray Lance & Hose
+Generates a smooth, anatomically proportioned 3D model (.glb) of a human farmer
+wearing full K3 APD (PPE) for pesticide spraying:
+- Contoured Yellow Hazmat / Wearpack Suit with Hood & Collar
+- Safety Goggles (Kacamata Pelindung) with Strap & Glossy Lenses
+- Dual-Cartridge Chemical Respirator Mask (Masker / Respirator)
+- Articulated Arms & Blue Nitrile Chemical Gloves (Sarung Tangan Nitril)
+- Sculpted Heavy Rubber Boots with Soles (Sepatu Boot Karet)
+- Ergonomic Blue Backpack Sprayer, Curved Hose, Trigger Grip, Angled Spray Lance & Brass Nozzle
 """
 import json
 import struct
 import math
 
+
+def v_sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+
+
+def v_add(a, b):
+    return (a[0] + b[0], a[1] + b[1], a[2] + b[2])
+
+
+def v_mul(a, s):
+    return (a[0] * s, a[1] * s, a[2] * s)
+
+
+def v_cross(a, b):
+    return (
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    )
+
+
+def v_norm(a):
+    l = math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2])
+    if l < 1e-8:
+        return (0.0, 1.0, 0.0)
+    return (a[0] / l, a[1] / l, a[2] / l)
+
+
+def v_dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def perp_frame(tangent):
+    """Return orthonormal basis (u, v) perpendicular to unit tangent."""
+    t = v_norm(tangent)
+    ref = (1.0, 0.0, 0.0) if abs(t[0]) < 0.85 else (0.0, 0.0, 1.0)
+    u = v_norm(v_cross(ref, t))
+    v = v_norm(v_cross(t, u))
+    return u, v
+
+
 class GlbBuilder:
     def __init__(self):
-        self.vertices = []     # List of (x, y, z)
-        self.normals = []      # List of (nx, ny, nz)
-        self.indices = []      # List of (i0, i1, i2)
-        self.materials = []    # List of glTF material dicts
-        self.primitives = []   # List of {material_idx, index_offset, index_count}
-        
-    def add_material(self, name, r, g, b, roughness=0.6, metallic=0.1, alpha=1.0):
+        self.vertices = []
+        self.normals = []
+        self.indices_by_mat = {}
+        self.materials = []
+
+    def add_material(self, name, r, g, b, roughness=0.55, metallic=0.05, alpha=1.0):
         mat = {
             "name": name,
             "pbrMetallicRoughness": {
                 "baseColorFactor": [r, g, b, alpha],
                 "roughnessFactor": roughness,
-                "metallicFactor": metallic
-            }
+                "metallicFactor": metallic,
+            },
         }
+        if alpha < 1.0:
+            mat["alphaMode"] = "BLEND"
         self.materials.append(mat)
-        return len(self.materials) - 1
+        idx = len(self.materials) - 1
+        self.indices_by_mat[idx] = []
+        return idx
 
-    def add_box(self, cx, cy, cz, sx, sy, sz, mat_idx):
-        start_idx = len(self.indices)
-        v_offset = len(self.vertices)
-        
+    def _add_tri(self, mat_idx, i0, i1, i2):
+        # Ensure geometric winding matches average vertex normal
+        p0, p1, p2 = self.vertices[i0], self.vertices[i1], self.vertices[i2]
+        face_n = v_cross(v_sub(p1, p0), v_sub(p2, p0))
+        avg_n = v_add(v_add(self.normals[i0], self.normals[i1]), self.normals[i2])
+        if v_dot(face_n, avg_n) < 0:
+            self.indices_by_mat[mat_idx].extend([i0, i2, i1])
+        else:
+            self.indices_by_mat[mat_idx].extend([i0, i1, i2])
+
+    def add_ellipsoid(self, cx, cy, cz, rx, ry, rz, mat_idx, rings=12, sectors=18, rot_x=0.0):
+        """Smooth UV ellipsoid with optional X-axis tilt (radians)."""
+        base = len(self.vertices)
+        cos_rx = math.cos(rot_x)
+        sin_rx = math.sin(rot_x)
+
+        for r in range(rings + 1):
+            phi = math.pi * r / rings  # 0 (top) to pi (bottom)
+            y_unit = math.cos(phi)
+            sin_phi = math.sin(phi)
+            for s in range(sectors + 1):
+                theta = 2.0 * math.pi * s / sectors
+                x_unit = sin_phi * math.cos(theta)
+                z_unit = sin_phi * math.sin(theta)
+
+                lx = rx * x_unit
+                ly = ry * y_unit
+                lz = rz * z_unit
+
+                # Rotate around local X
+                ry_rot = ly * cos_rx - lz * sin_rx
+                rz_rot = ly * sin_rx + lz * cos_rx
+
+                # Ellipsoid surface normal
+                nx_l = x_unit / max(rx, 1e-5)
+                ny_l = y_unit / max(ry, 1e-5)
+                nz_l = z_unit / max(rz, 1e-5)
+                ny_rot = ny_l * cos_rx - nz_l * sin_rx
+                nz_rot = ny_l * sin_rx + nz_l * cos_rx
+                n = v_norm((nx_l, ny_rot, nz_rot))
+
+                self.vertices.append((cx + lx, cy + ry_rot, cz + rz_rot))
+                self.normals.append(n)
+
+        stride = sectors + 1
+        for r in range(rings):
+            for s in range(sectors):
+                i0 = base + r * stride + s
+                i1 = i0 + 1
+                i2 = i0 + stride
+                i3 = i2 + 1
+                if r != 0:
+                    self._add_tri(mat_idx, i0, i2, i1)
+                if r != rings - 1:
+                    self._add_tri(mat_idx, i1, i2, i3)
+
+    def add_lofted_tube(self, spine_points, radii, mat_idx, sectors=14, cap_start=True, cap_end=True):
+        """
+        Sweep an elliptical or circular profile along a 3D spine.
+        radii can be float, (rx, rz) tuple, or list of floats / (ru, rv) tuples per spine point.
+        """
+        n_pts = len(spine_points)
+        assert n_pts >= 2
+
+        norm_radii = []
+        for i in range(n_pts):
+            r = radii[i] if isinstance(radii, list) else radii
+            if isinstance(r, (tuple, list)):
+                norm_radii.append((float(r[0]), float(r[1])))
+            else:
+                norm_radii.append((float(r), float(r)))
+
+        # Compute consistent parallel-transport-like frames along spine
+        tangents = []
+        for i in range(n_pts):
+            if i == 0:
+                t = v_sub(spine_points[1], spine_points[0])
+            elif i == n_pts - 1:
+                t = v_sub(spine_points[-1], spine_points[-2])
+            else:
+                t = v_sub(spine_points[i + 1], spine_points[i - 1])
+            tangents.append(v_norm(t))
+
+        # Initial frame
+        u0, v0 = perp_frame(tangents[0])
+        frames = [(u0, v0)]
+        for i in range(1, n_pts):
+            t_cur = tangents[i]
+            u_prev = frames[-1][0]
+            # Project u_prev onto plane perpendicular to t_cur
+            u_proj = v_sub(u_prev, v_mul(t_cur, v_dot(u_prev, t_cur)))
+            if math.sqrt(v_dot(u_proj, u_proj)) < 1e-5:
+                u_cur, v_cur = perp_frame(t_cur)
+            else:
+                u_cur = v_norm(u_proj)
+                v_cur = v_norm(v_cross(t_cur, u_cur))
+            frames.append((u_cur, v_cur))
+
+        ring_bases = []
+        for i in range(n_pts):
+            p = spine_points[i]
+            ru, rv = norm_radii[i]
+            u, v = frames[i]
+            ring_start = len(self.vertices)
+            ring_bases.append(ring_start)
+            for s in range(sectors + 1):
+                ang = 2.0 * math.pi * s / sectors
+                ca, sa = math.cos(ang), math.sin(ang)
+                offset = v_add(v_mul(u, ru * ca), v_mul(v, rv * sa))
+                n_dir = v_norm(v_add(v_mul(u, ca / max(ru, 1e-4)), v_mul(v, sa / max(rv, 1e-4))))
+                self.vertices.append(v_add(p, offset))
+                self.normals.append(n_dir)
+
+        stride = sectors + 1
+        for i in range(n_pts - 1):
+            r0 = ring_bases[i]
+            r1 = ring_bases[i + 1]
+            for s in range(sectors):
+                i0 = r0 + s
+                i1 = r0 + s + 1
+                i2 = r1 + s
+                i3 = r1 + s + 1
+                self._add_tri(mat_idx, i0, i2, i1)
+                self._add_tri(mat_idx, i1, i2, i3)
+
+        if cap_start:
+            t0 = v_mul(tangents[0], -1.0)
+            c_idx = len(self.vertices)
+            self.vertices.append(spine_points[0])
+            self.normals.append(t0)
+            p0 = spine_points[0]
+            ru, rv = norm_radii[0]
+            u, v = frames[0]
+            cap_ring = len(self.vertices)
+            for s in range(sectors + 1):
+                ang = 2.0 * math.pi * s / sectors
+                off = v_add(v_mul(u, ru * math.cos(ang)), v_mul(v, rv * math.sin(ang)))
+                self.vertices.append(v_add(p0, off))
+                self.normals.append(t0)
+            for s in range(sectors):
+                self._add_tri(mat_idx, c_idx, cap_ring + s + 1, cap_ring + s)
+
+        if cap_end:
+            tn = tangents[-1]
+            c_idx = len(self.vertices)
+            self.vertices.append(spine_points[-1])
+            self.normals.append(tn)
+            pn = spine_points[-1]
+            ru, rv = norm_radii[-1]
+            u, v = frames[-1]
+            cap_ring = len(self.vertices)
+            for s in range(sectors + 1):
+                ang = 2.0 * math.pi * s / sectors
+                off = v_add(v_mul(u, ru * math.cos(ang)), v_mul(v, rv * math.sin(ang)))
+                self.vertices.append(v_add(pn, off))
+                self.normals.append(tn)
+            for s in range(sectors):
+                self._add_tri(mat_idx, c_idx, cap_ring + s, cap_ring + s + 1)
+
+    def add_capsule_limb(self, p0, p1, r0, r1, mat_idx, sectors=14):
+        """Smooth rounded-end tapered limb between two 3D points."""
+        # Add intermediate ring + hemispherical caps via small step extensions
+        dir_v = v_norm(v_sub(p1, p0))
+        mid = v_mul(v_add(p0, p1), 0.5)
+        rm = (r0 + r1) * 0.5 * 0.96
+        self.add_lofted_tube([p0, mid, p1], [r0, rm, r1], mat_idx, sectors=sectors, cap_start=True, cap_end=True)
+        # Rounded joint spheres at both ends
+        self.add_ellipsoid(p0[0], p0[1], p0[2], r0 * 0.98, r0 * 0.98, r0 * 0.98, mat_idx, rings=8, sectors=sectors)
+        self.add_ellipsoid(p1[0], p1[1], p1[2], r1 * 0.98, r1 * 0.98, r1 * 0.98, mat_idx, rings=8, sectors=sectors)
+
+    def add_box(self, cx, cy, cz, sx, sy, sz, mat_idx, rot_x=0.0):
         hx, hy, hz = sx / 2.0, sy / 2.0, sz / 2.0
-        
-        # 6 faces of a cube with proper normals
+        cos_rx, sin_rx = math.cos(rot_x), math.sin(rot_x)
+
+        def xform(lx, ly, lz):
+            ry = ly * cos_rx - lz * sin_rx
+            rz = ly * sin_rx + lz * cos_rx
+            return (cx + lx, cy + ry, cz + rz)
+
+        def xform_n(nx, ny, nz):
+            ry = ny * cos_rx - nz * sin_rx
+            rz = ny * sin_rx + nz * cos_rx
+            return v_norm((nx, ry, rz))
+
         faces = [
-            # (+Z, Front)
-            ([ (cx-hx, cy-hy, cz+hz), (cx+hx, cy-hy, cz+hz), (cx+hx, cy+hy, cz+hz), (cx-hx, cy+hy, cz+hz) ], (0, 0, 1)),
-            # (-Z, Back)
-            ([ (cx+hx, cy-hy, cz-hz), (cx-hx, cy-hy, cz-hz), (cx-hx, cy+hy, cz-hz), (cx+hx, cy+hy, cz-hz) ], (0, 0, -1)),
-            # (+Y, Top)
-            ([ (cx-hx, cy+hy, cz+hz), (cx+hx, cy+hy, cz+hz), (cx+hx, cy+hy, cz-hz), (cx-hx, cy+hy, cz-hz) ], (0, 1, 0)),
-            # (-Y, Bottom)
-            ([ (cx-hx, cy-hy, cz-hz), (cx+hx, cy-hy, cz-hz), (cx+hx, cy-hy, cz+hz), (cx-hx, cy-hy, cz+hz) ], (0, -1, 0)),
-            # (+X, Right)
-            ([ (cx+hx, cy-hy, cz+hz), (cx+hx, cy-hy, cz-hz), (cx+hx, cy+hy, cz-hz), (cx+hx, cy+hy, cz+hz) ], (1, 0, 0)),
-            # (-X, Left)
-            ([ (cx-hx, cy-hy, cz-hz), (cx-hx, cy-hy, cz+hz), (cx-hx, cy+hy, cz+hz), (cx-hx, cy+hy, cz-hz) ], (-1, 0, 0))
+            ([(-hx, -hy, hz), (hx, -hy, hz), (hx, hy, hz), (-hx, hy, hz)], (0, 0, 1)),
+            ([(hx, -hy, -hz), (-hx, -hy, -hz), (-hx, hy, -hz), (hx, hy, -hz)], (0, 0, -1)),
+            ([(-hx, hy, hz), (hx, hy, hz), (hx, hy, -hz), (-hx, hy, -hz)], (0, 1, 0)),
+            ([(-hx, -hy, -hz), (hx, -hy, -hz), (hx, -hy, hz), (-hx, -hy, hz)], (0, -1, 0)),
+            ([(hx, -hy, hz), (hx, -hy, -hz), (hx, hy, -hz), (hx, hy, hz)], (1, 0, 0)),
+            ([(-hx, -hy, -hz), (-hx, -hy, hz), (-hx, hy, hz), (-hx, hy, -hz)], (-1, 0, 0)),
         ]
-        
-        for face_verts, norm in faces:
+        for fv, fn in faces:
             base = len(self.vertices)
-            for v in face_verts:
-                self.vertices.append(v)
-                self.normals.append(norm)
-            self.indices.extend([base, base + 1, base + 2, base, base + 2, base + 3])
-            
-        count = len(self.indices) - start_idx
-        self.primitives.append({
-            "material": mat_idx,
-            "index_start": start_idx,
-            "index_count": count
-        })
-
-    def add_cylinder(self, cx, cy, cz, radius, height, mat_idx, segments=12):
-        start_idx = len(self.indices)
-        hh = height / 2.0
-        
-        # Side faces
-        for i in range(segments):
-            angle1 = (i / segments) * 2.0 * math.pi
-            angle2 = ((i + 1) / segments) * 2.0 * math.pi
-            
-            x1, z1 = radius * math.cos(angle1), radius * math.sin(angle1)
-            x2, z2 = radius * math.cos(angle2), radius * math.sin(angle2)
-            
-            n1 = (math.cos(angle1), 0, math.sin(angle1))
-            n2 = (math.cos(angle2), 0, math.sin(angle2))
-            
-            base = len(self.vertices)
-            self.vertices.append((cx + x1, cy - hh, cz + z1))
-            self.normals.append(n1)
-            
-            self.vertices.append((cx + x2, cy - hh, cz + z2))
-            self.normals.append(n2)
-            
-            self.vertices.append((cx + x2, cy + hh, cz + z2))
-            self.normals.append(n2)
-            
-            self.vertices.append((cx + x1, cy + hh, cz + z1))
-            self.normals.append(n1)
-            
-            self.indices.extend([base, base + 1, base + 2, base, base + 2, base + 3])
-
-        # Top cap
-        top_center_idx = len(self.vertices)
-        self.vertices.append((cx, cy + hh, cz))
-        self.normals.append((0, 1, 0))
-        for i in range(segments):
-            angle = (i / segments) * 2.0 * math.pi
-            self.vertices.append((cx + radius * math.cos(angle), cy + hh, cz + radius * math.sin(angle)))
-            self.normals.append((0, 1, 0))
-            
-        for i in range(segments):
-            v1 = top_center_idx + 1 + i
-            v2 = top_center_idx + 1 + ((i + 1) % segments)
-            self.indices.extend([top_center_idx, v1, v2])
-
-        # Bottom cap
-        bot_center_idx = len(self.vertices)
-        self.vertices.append((cx, cy - hh, cz))
-        self.normals.append((0, -1, 0))
-        for i in range(segments):
-            angle = (i / segments) * 2.0 * math.pi
-            self.vertices.append((cx + radius * math.cos(angle), cy - hh, cz + radius * math.sin(angle)))
-            self.normals.append((0, -1, 0))
-            
-        for i in range(segments):
-            v1 = bot_center_idx + 1 + i
-            v2 = bot_center_idx + 1 + ((i + 1) % segments)
-            self.indices.extend([bot_center_idx, v2, v1])
-
-        count = len(self.indices) - start_idx
-        self.primitives.append({
-            "material": mat_idx,
-            "index_start": start_idx,
-            "index_count": count
-        })
+            n = xform_n(*fn)
+            for v in fv:
+                self.vertices.append(xform(*v))
+                self.normals.append(n)
+            self._add_tri(mat_idx, base, base + 1, base + 2)
+            self._add_tri(mat_idx, base, base + 2, base + 3)
 
     def export_glb(self, filepath):
-        # Merge primitives sharing same material
-        merged_prims = {}
-        for p in self.primitives:
-            m = p["material"]
-            if m not in merged_prims:
-                merged_prims[m] = []
-            merged_prims[m].extend(self.indices[p["index_start"]: p["index_start"] + p["index_count"]])
-
-        # Calculate bounding boxes
         min_pos = [min(v[i] for v in self.vertices) for i in range(3)]
         max_pos = [max(v[i] for v in self.vertices) for i in range(3)]
 
-        # Pack binary buffer
-        # Buffer layout:
-        # 1. Vertices (float32 x 3)
-        # 2. Normals (float32 x 3)
-        # 3. Indices for each material primitive (uint16)
-        
         pos_bytes = bytearray()
         for v in self.vertices:
             pos_bytes.extend(struct.pack("<3f", *v))
-            
+
         norm_bytes = bytearray()
         for n in self.normals:
             norm_bytes.extend(struct.pack("<3f", *n))
 
-        index_bytes_list = []
-        gltf_primitives = []
-        
         bin_data = bytearray()
         bin_data.extend(pos_bytes)
         norm_offset = len(bin_data)
         bin_data.extend(norm_bytes)
-        
-        # Pad to 4 bytes
         while len(bin_data) % 4 != 0:
             bin_data.append(0)
 
         buffer_views = [
-            # 0: Positions
-            {
-                "buffer": 0,
-                "byteOffset": 0,
-                "byteLength": len(pos_bytes),
-                "target": 34962 # ARRAY_BUFFER
-            },
-            # 1: Normals
-            {
-                "buffer": 0,
-                "byteOffset": norm_offset,
-                "byteLength": len(norm_bytes),
-                "target": 34962 # ARRAY_BUFFER
-            }
+            {"buffer": 0, "byteOffset": 0, "byteLength": len(pos_bytes), "target": 34962},
+            {"buffer": 0, "byteOffset": norm_offset, "byteLength": len(norm_bytes), "target": 34962},
         ]
-
         accessors = [
-            # 0: Position accessor
             {
                 "bufferView": 0,
                 "byteOffset": 0,
-                "componentType": 5126, # FLOAT
+                "componentType": 5126,
                 "count": len(self.vertices),
                 "type": "VEC3",
                 "max": max_pos,
-                "min": min_pos
+                "min": min_pos,
             },
-            # 1: Normal accessor
             {
                 "bufferView": 1,
                 "byteOffset": 0,
-                "componentType": 5126, # FLOAT
+                "componentType": 5126,
                 "count": len(self.normals),
-                "type": "VEC3"
-            }
+                "type": "VEC3",
+            },
         ]
 
-        for mat_id, idx_list in merged_prims.items():
+        gltf_primitives = []
+        for mat_id, idx_list in self.indices_by_mat.items():
+            if not idx_list:
+                continue
             ibytes = bytearray()
             for idx in idx_list:
                 ibytes.extend(struct.pack("<H", idx))
-            
             while len(bin_data) % 4 != 0:
                 bin_data.append(0)
-                
+
             cur_offset = len(bin_data)
             bin_data.extend(ibytes)
-            
+
             bv_idx = len(buffer_views)
             buffer_views.append({
                 "buffer": 0,
                 "byteOffset": cur_offset,
                 "byteLength": len(ibytes),
-                "target": 34963 # ELEMENT_ARRAY_BUFFER
+                "target": 34963,
             })
-            
+
             acc_idx = len(accessors)
             accessors.append({
                 "bufferView": bv_idx,
                 "byteOffset": 0,
-                "componentType": 5123, # UNSIGNED_SHORT
+                "componentType": 5123,
                 "count": len(idx_list),
                 "type": "SCALAR",
                 "max": [max(idx_list)],
-                "min": [min(idx_list)]
+                "min": [min(idx_list)],
             })
-            
+
             gltf_primitives.append({
-                "attributes": {
-                    "POSITION": 0,
-                    "NORMAL": 1
-                },
+                "attributes": {"POSITION": 0, "NORMAL": 1},
                 "indices": acc_idx,
-                "material": mat_id
+                "material": mat_id,
             })
 
         while len(bin_data) % 4 != 0:
             bin_data.append(0)
 
         gltf = {
-            "asset": {
-                "version": "2.0",
-                "generator": "AgriSafe AR 3D Generator"
-            },
+            "asset": {"version": "2.0", "generator": "AgriSafe AR Humanoid 3D Generator v2"},
             "scene": 0,
             "scenes": [{"nodes": [0]}],
-            "nodes": [{
-                "name": "PetaniAPD",
-                "mesh": 0
-            }],
-            "meshes": [{
-                "name": "FarmerMesh",
-                "primitives": gltf_primitives
-            }],
+            "nodes": [{"name": "PetaniAPD", "mesh": 0}],
+            "meshes": [{"name": "PetaniAPDMesh", "primitives": gltf_primitives}],
             "materials": self.materials,
             "accessors": accessors,
             "bufferViews": buffer_views,
-            "buffers": [{
-                "byteLength": len(bin_data)
-            }]
+            "buffers": [{"byteLength": len(bin_data)}],
         }
 
-        json_bytes = json.dumps(gltf, separators=(',', ':')).encode('utf-8')
+        json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
         while len(json_bytes) % 4 != 0:
-            json_bytes += b' '
+            json_bytes += b" "
 
         glb_len = 12 + 8 + len(json_bytes) + 8 + len(bin_data)
-        
-        # Write GLB file
         with open(filepath, "wb") as f:
-            # GLB Header
             f.write(struct.pack("<4sII", b"glTF", 2, glb_len))
-            # Chunk 0: JSON
             f.write(struct.pack("<II", len(json_bytes), 0x4E4F534A))
             f.write(json_bytes)
-            # Chunk 1: BIN
             f.write(struct.pack("<II", len(bin_data), 0x004E4942))
             f.write(bin_data)
-            
-        print(f"Successfully generated GLB: {filepath} ({glb_len} bytes)")
+
+        print(f"Generated human-like GLB: {filepath} ({glb_len} bytes, {len(self.vertices)} verts)")
+
+
+def eval_bezier(p0, p1, p2, p3, steps=10):
+    pts = []
+    for i in range(steps + 1):
+        t = i / steps
+        mt = 1.0 - t
+        x = (mt**3)*p0[0] + 3*(mt**2)*t*p1[0] + 3*mt*(t**2)*p2[0] + (t**3)*p3[0]
+        y = (mt**3)*p0[1] + 3*(mt**2)*t*p1[1] + 3*mt*(t**2)*p2[1] + (t**3)*p3[1]
+        z = (mt**3)*p0[2] + 3*(mt**2)*t*p1[2] + 3*mt*(t**2)*p2[2] + (t**3)*p3[2]
+        pts.append((x, y, z))
+    return pts
 
 
 def generate_petani_model(out_path):
-    builder = GlbBuilder()
-    
-    # Define Materials
-    # APD Yellow Hazmat suit
-    mat_yellow = builder.add_material("APD_Yellow", 0.96, 0.77, 0.08, roughness=0.4, metallic=0.05)
-    # APD Boots (Black heavy rubber)
-    mat_boots = builder.add_material("APD_Boots", 0.12, 0.12, 0.14, roughness=0.3, metallic=0.1)
-    # Nitrile Gloves (Chemical blue)
-    mat_gloves = builder.add_material("APD_Gloves", 0.08, 0.45, 0.78, roughness=0.3, metallic=0.1)
-    # Respirator / Mask (Gray/White silicone with dual filters)
-    mat_respirator = builder.add_material("APD_Respirator", 0.85, 0.86, 0.88, roughness=0.5, metallic=0.2)
-    mat_filter = builder.add_material("APD_RespiratorFilter", 0.25, 0.25, 0.28, roughness=0.6, metallic=0.3)
-    # Goggles (Dark gray frame + Cyan transparent-feel lens)
-    mat_goggle_frame = builder.add_material("Goggle_Frame", 0.15, 0.15, 0.18, roughness=0.3, metallic=0.2)
-    mat_goggle_lens = builder.add_material("Goggle_Lens", 0.4, 0.8, 0.95, roughness=0.1, metallic=0.9)
-    # Sprayer Backpack Tank (Cyan/Blue Tank + Yellow lid)
-    mat_tank = builder.add_material("Sprayer_Tank", 0.05, 0.55, 0.85, roughness=0.3, metallic=0.1)
-    mat_tank_lid = builder.add_material("Sprayer_Lid", 0.95, 0.25, 0.15, roughness=0.5, metallic=0.1)
-    # Straps and metal wand
-    mat_strap = builder.add_material("Sprayer_Strap", 0.18, 0.18, 0.2, roughness=0.8, metallic=0.0)
-    mat_metal = builder.add_material("Sprayer_Wand", 0.7, 0.72, 0.75, roughness=0.2, metallic=0.8)
-    # Brass nozzle
-    mat_brass = builder.add_material("Sprayer_Nozzle", 0.88, 0.75, 0.25, roughness=0.2, metallic=0.9)
+    b = GlbBuilder()
 
-    # 1. BOOTS (Sepatu Boot Karet K3)
-    # Left boot
-    builder.add_box(-0.16, 0.12, 0.04, 0.14, 0.24, 0.22, mat_boots)
-    builder.add_box(-0.16, 0.04, 0.12, 0.14, 0.08, 0.14, mat_boots) # toe tip
-    # Right boot
-    builder.add_box(0.16, 0.12, 0.04, 0.14, 0.24, 0.22, mat_boots)
-    builder.add_box(0.16, 0.04, 0.12, 0.14, 0.08, 0.14, mat_boots) # toe tip
+    # Materials
+    mat_yellow = b.add_material("APD_Wearpack", 0.96, 0.76, 0.10, roughness=0.48, metallic=0.04)
+    mat_yellow_dark = b.add_material("APD_WearpackTrim", 0.85, 0.64, 0.06, roughness=0.55, metallic=0.05)
+    mat_skin = b.add_material("Skin_Face", 0.84, 0.66, 0.52, roughness=0.65, metallic=0.0)
+    mat_boots = b.add_material("APD_Boots", 0.13, 0.14, 0.16, roughness=0.35, metallic=0.08)
+    mat_boot_sole = b.add_material("APD_BootSole", 0.90, 0.68, 0.12, roughness=0.6, metallic=0.05)
+    mat_gloves = b.add_material("APD_NitrileGloves", 0.08, 0.48, 0.82, roughness=0.32, metallic=0.06)
+    mat_respirator = b.add_material("APD_Respirator", 0.88, 0.90, 0.92, roughness=0.45, metallic=0.12)
+    mat_filter = b.add_material("APD_RespiratorFilter", 0.22, 0.24, 0.28, roughness=0.55, metallic=0.25)
+    mat_goggle_frame = b.add_material("Goggle_Frame", 0.16, 0.17, 0.20, roughness=0.35, metallic=0.20)
+    mat_goggle_lens = b.add_material("Goggle_Lens", 0.38, 0.85, 0.98, roughness=0.10, metallic=0.55, alpha=0.82)
+    mat_tank = b.add_material("Sprayer_Tank", 0.06, 0.54, 0.84, roughness=0.32, metallic=0.10)
+    mat_tank_lid = b.add_material("Sprayer_Lid", 0.90, 0.22, 0.16, roughness=0.45, metallic=0.10)
+    mat_strap = b.add_material("Sprayer_StrapHose", 0.16, 0.17, 0.19, roughness=0.75, metallic=0.05)
+    mat_metal = b.add_material("Sprayer_Lance", 0.76, 0.78, 0.82, roughness=0.22, metallic=0.88)
+    mat_brass = b.add_material("Sprayer_Nozzle", 0.90, 0.74, 0.24, roughness=0.22, metallic=0.92)
+    mat_mist = b.add_material("Sprayer_Mist", 0.45, 0.86, 0.52, roughness=0.9, metallic=0.0, alpha=0.38)
 
-    # 2. LEGS & PANTS (Wearpack K3)
-    # Left leg
-    builder.add_cylinder(-0.16, 0.50, 0.0, 0.09, 0.55, mat_yellow)
-    # Right leg
-    builder.add_cylinder(0.16, 0.50, 0.0, 0.09, 0.55, mat_yellow)
+    # ==========================================================
+    # 1. HUMAN TORSO (Anatomical Spine: Hips -> Waist -> Chest -> Shoulders -> Neck)
+    # ==========================================================
+    torso_spine = [
+        (0.0, 0.78, 0.0),    # pelvis bottom
+        (0.0, 0.88, 0.01),   # hip
+        (0.0, 1.00, 0.01),   # waist (slimmer)
+        (0.0, 1.16, 0.015),  # chest (broader)
+        (0.0, 1.28, 0.005),  # upper chest / shoulder line
+        (0.0, 1.33, 0.0),    # collar base
+    ]
+    torso_radii = [
+        (0.16, 0.11),
+        (0.175, 0.12),
+        (0.16, 0.115),
+        (0.205, 0.135),
+        (0.21, 0.12),
+        (0.095, 0.085),
+    ]
+    b.add_lofted_tube(torso_spine, torso_radii, mat_yellow, sectors=18)
 
-    # 3. TORSO (Baju Hazmat / Wearpack Tahan Air)
-    # Pelvis
-    builder.add_box(0.0, 0.80, 0.0, 0.44, 0.18, 0.26, mat_yellow)
-    # Chest & Upper body
-    builder.add_box(0.0, 1.05, 0.0, 0.48, 0.36, 0.28, mat_yellow)
-    # Zipper storm flap
-    builder.add_box(0.0, 1.05, 0.145, 0.05, 0.36, 0.02, mat_yellow)
+    # Shoulder deltoid rounding
+    b.add_ellipsoid(-0.22, 1.24, 0.0, 0.085, 0.085, 0.085, mat_yellow, rings=10, sectors=14)
+    b.add_ellipsoid(0.22, 1.24, 0.0, 0.085, 0.085, 0.085, mat_yellow, rings=10, sectors=14)
 
-    # 4. HEAD & HOOD (Kapuchon / Penutup Kepala)
+    # Hazmat front zipper storm flap & waist elastic band
+    b.add_lofted_tube(
+        [(0.0, 0.85, 0.118), (0.0, 1.00, 0.116), (0.0, 1.16, 0.134), (0.0, 1.30, 0.105)],
+        [(0.022, 0.012), (0.022, 0.012), (0.022, 0.012), (0.020, 0.010)],
+        mat_yellow_dark, sectors=8
+    )
+
+    # ==========================================================
+    # 2. NECK, HEAD, HOOD, GOGGLES & RESPIRATOR
+    # ==========================================================
     # Neck
-    builder.add_cylinder(0.0, 1.28, 0.0, 0.08, 0.12, mat_yellow)
-    # Head with hood
-    builder.add_box(0.0, 1.45, -0.02, 0.26, 0.28, 0.26, mat_yellow)
+    b.add_capsule_limb((0.0, 1.31, 0.0), (0.0, 1.40, 0.01), 0.068, 0.064, mat_yellow, sectors=14)
 
-    # 5. SAFETY GOGGLES (Kacamata Pelindung K3)
-    # Goggle frame
-    builder.add_box(0.0, 1.48, 0.13, 0.24, 0.09, 0.05, mat_goggle_frame)
-    # Goggle glass lens
-    builder.add_box(-0.06, 1.48, 0.155, 0.09, 0.06, 0.02, mat_goggle_lens)
-    builder.add_box(0.06, 1.48, 0.155, 0.09, 0.06, 0.02, mat_goggle_lens)
-    # Goggle strap around head
-    builder.add_box(0.0, 1.48, -0.03, 0.27, 0.04, 0.27, mat_goggle_frame)
+    # Cranium / Protective Yellow Hood (anatomical egg-shaped human head)
+    b.add_ellipsoid(0.0, 1.50, -0.005, 0.118, 0.145, 0.132, mat_yellow, rings=14, sectors=20)
+    # Hood rim framing face
+    b.add_ellipsoid(0.0, 1.495, 0.025, 0.112, 0.132, 0.112, mat_yellow_dark, rings=10, sectors=16)
+    # Human face area (upper cheeks/forehead visible between hood & mask)
+    b.add_ellipsoid(0.0, 1.49, 0.055, 0.088, 0.105, 0.085, mat_skin, rings=12, sectors=16)
 
-    # 6. RESPIRATOR / MASKER KIMIA (Masker Respirator Ganda)
-    # Nose & mouth cup
-    builder.add_box(0.0, 1.37, 0.14, 0.14, 0.11, 0.08, mat_respirator)
-    # Left cartridge filter
-    builder.add_cylinder(-0.08, 1.36, 0.15, 0.04, 0.05, mat_filter)
-    # Right cartridge filter
-    builder.add_cylinder(0.08, 1.36, 0.15, 0.04, 0.05, mat_filter)
+    # Safety Goggles (wrapped smoothly around eyes)
+    b.add_ellipsoid(0.0, 1.525, 0.115, 0.095, 0.040, 0.042, mat_goggle_frame, rings=10, sectors=16)
+    # Left & Right clear/cyan lenses
+    b.add_ellipsoid(-0.040, 1.525, 0.144, 0.036, 0.025, 0.015, mat_goggle_lens, rings=8, sectors=12)
+    b.add_ellipsoid(0.040, 1.525, 0.144, 0.036, 0.025, 0.015, mat_goggle_lens, rings=8, sectors=12)
+    # Goggle elastic strap around hood
+    b.add_lofted_tube(
+        [(0.09, 1.525, 0.10), (0.122, 1.525, 0.0), (0.0, 1.525, -0.140), (-0.122, 1.525, 0.0), (-0.09, 1.525, 0.10)],
+        0.014, mat_goggle_frame, sectors=8, cap_start=False, cap_end=False
+    )
 
-    # 7. ARMS & GLOVES (Sarung Tangan Karet Nitril)
-    # Left shoulder / arm (holding sprayer hose/trigger)
-    builder.add_cylinder(-0.30, 1.10, 0.02, 0.07, 0.30, mat_yellow)
-    builder.add_cylinder(-0.31, 0.88, 0.10, 0.065, 0.24, mat_yellow)
-    # Left glove (holding trigger)
-    builder.add_box(-0.31, 0.74, 0.20, 0.08, 0.12, 0.08, mat_gloves)
+    # Chemical Respirator Mask (contoured nose/mouth cup + dual angled cartridge filters)
+    b.add_ellipsoid(0.0, 1.445, 0.122, 0.058, 0.052, 0.050, mat_respirator, rings=10, sectors=14, rot_x=-0.2)
+    # Central exhale valve
+    b.add_capsule_limb((0.0, 1.435, 0.155), (0.0, 1.428, 0.175), 0.018, 0.016, mat_filter, sectors=10)
+    # Twin side chemical cartridges
+    b.add_capsule_limb((-0.045, 1.440, 0.125), (-0.088, 1.432, 0.158), 0.028, 0.030, mat_filter, sectors=12)
+    b.add_capsule_limb((0.045, 1.440, 0.125), (0.088, 1.432, 0.158), 0.028, 0.030, mat_filter, sectors=12)
 
-    # Right arm (extended holding spray wand)
-    builder.add_cylinder(0.30, 1.10, 0.02, 0.07, 0.30, mat_yellow)
-    builder.add_cylinder(0.32, 0.90, 0.15, 0.065, 0.25, mat_yellow)
-    # Right glove
-    builder.add_box(0.32, 0.76, 0.28, 0.08, 0.12, 0.08, mat_gloves)
+    # ==========================================================
+    # 3. LEGS & RUBBER SAFETY BOOTS (Human stance)
+    # ==========================================================
+    # Left Leg: Hip -> Knee -> Ankle
+    b.add_capsule_limb((-0.115, 0.82, 0.0), (-0.125, 0.50, 0.015), 0.086, 0.068, mat_yellow, sectors=14)
+    b.add_capsule_limb((-0.125, 0.50, 0.015), (-0.130, 0.22, -0.01), 0.066, 0.056, mat_yellow, sectors=14)
 
-    # 8. BACKPACK SPRAYER (Tangki Semprot Pestisida & Nozel)
-    # Blue chemical tank
-    builder.add_box(0.0, 1.05, -0.22, 0.38, 0.44, 0.18, mat_tank)
-    # Tank lid on top
-    builder.add_cylinder(0.0, 1.28, -0.22, 0.08, 0.04, mat_tank_lid)
-    # Tank straps over shoulders
-    builder.add_box(-0.16, 1.10, 0.0, 0.05, 0.32, 0.32, mat_strap)
-    builder.add_box(0.16, 1.10, 0.0, 0.05, 0.32, 0.32, mat_strap)
-    
-    # Spray wand / lance (Metal rod)
-    builder.add_cylinder(0.32, 0.75, 0.55, 0.015, 0.65, mat_metal)
-    # Brass spray tip / cone nozzle
-    builder.add_cylinder(0.32, 0.75, 0.88, 0.03, 0.04, mat_brass)
+    # Right Leg: Hip -> Knee -> Ankle
+    b.add_capsule_limb((0.115, 0.82, 0.0), (0.125, 0.50, 0.025), 0.086, 0.068, mat_yellow, sectors=14)
+    b.add_capsule_limb((0.125, 0.50, 0.025), (0.130, 0.22, 0.01), 0.066, 0.056, mat_yellow, sectors=14)
 
-    # Export
-    builder.export_glb(out_path)
+    # Sculpted Rubber Boots (Shaft + Ankle + Rounded Foot + Yellow Grip Sole)
+    for side, z_off in [(-0.130, -0.01), (0.130, 0.01)]:
+        # Boot shaft
+        b.add_capsule_limb((side, 0.25, z_off), (side, 0.065, z_off), 0.062, 0.056, mat_boots, sectors=14)
+        # Foot upper / rounded toe
+        b.add_ellipsoid(side, 0.048, z_off + 0.055, 0.058, 0.045, 0.115, mat_boots, rings=10, sectors=14)
+        # Yellow safety boot sole
+        b.add_ellipsoid(side, 0.015, z_off + 0.055, 0.061, 0.016, 0.118, mat_boot_sole, rings=6, sectors=14)
+
+    # ==========================================================
+    # 4. ARTICULATED ARMS & NITRILE GLOVES
+    # ==========================================================
+    # Left Arm (relaxed natural bend, left hand pumping/holding hip lever)
+    l_shoulder = (-0.22, 1.24, 0.0)
+    l_elbow = (-0.27, 1.00, 0.02)
+    l_wrist = (-0.24, 0.80, 0.12)
+    b.add_capsule_limb(l_shoulder, l_elbow, 0.062, 0.052, mat_yellow, sectors=14)
+    b.add_capsule_limb(l_elbow, l_wrist, 0.050, 0.044, mat_yellow, sectors=14)
+    # Left Blue Nitrile Glove (cuff + hand)
+    b.add_capsule_limb(l_wrist, (-0.23, 0.73, 0.15), 0.046, 0.042, mat_gloves, sectors=12)
+    b.add_ellipsoid(-0.225, 0.70, 0.165, 0.038, 0.048, 0.032, mat_gloves, rings=8, sectors=12)
+
+    # Right Arm (extended naturally forward holding sprayer trigger wand)
+    r_shoulder = (0.22, 1.24, 0.0)
+    r_elbow = (0.27, 1.01, 0.08)
+    r_wrist = (0.25, 0.87, 0.28)
+    b.add_capsule_limb(r_shoulder, r_elbow, 0.062, 0.052, mat_yellow, sectors=14)
+    b.add_capsule_limb(r_elbow, r_wrist, 0.050, 0.044, mat_yellow, sectors=14)
+    # Right Blue Nitrile Glove (cuff + hand gripping trigger)
+    r_hand = (0.25, 0.85, 0.34)
+    b.add_capsule_limb(r_wrist, r_hand, 0.046, 0.042, mat_gloves, sectors=12)
+    b.add_ellipsoid(r_hand[0], r_hand[1], r_hand[2] + 0.02, 0.040, 0.044, 0.046, mat_gloves, rings=8, sectors=12)
+
+    # ==========================================================
+    # 5. ERGONOMIC BACKPACK SPRAYER, STRAPS, CURVED HOSE & LANCE
+    # ==========================================================
+    # Rounded Backpack Sprayer Tank hugging the back
+    b.add_ellipsoid(0.0, 1.08, -0.20, 0.165, 0.22, 0.095, mat_tank, rings=12, sectors=18)
+    # Red filler cap on top of tank
+    b.add_capsule_limb((0.0, 1.27, -0.20), (0.0, 1.31, -0.20), 0.042, 0.042, mat_tank_lid, sectors=12)
+
+    # Shoulder harness straps hugging torso
+    for sx in (-0.125, 0.125):
+        strap_pts = eval_bezier(
+            (sx, 1.24, -0.13),
+            (sx, 1.32, 0.02),
+            (sx, 1.15, 0.135),
+            (sx, 0.90, 0.118),
+            steps=10
+        )
+        b.add_lofted_tube(strap_pts, (0.022, 0.009), mat_strap, sectors=8)
+
+    # Curved black rubber hose connecting tank bottom-right to trigger grip in right hand
+    hose_pts = eval_bezier(
+        (0.12, 0.92, -0.16),
+        (0.26, 0.78, -0.05),
+        (0.28, 0.76, 0.16),
+        (0.25, 0.83, 0.31),
+        steps=14
+    )
+    b.add_lofted_tube(hose_pts, 0.013, mat_strap, sectors=8)
+
+    # Trigger handle in right glove
+    handle_p0 = (0.25, 0.83, 0.31)
+    handle_p1 = (0.25, 0.86, 0.43)
+    b.add_capsule_limb(handle_p0, handle_p1, 0.018, 0.016, mat_strap, sectors=10)
+
+    # Metal spray lance extending forward and slightly downward toward crops
+    lance_end = (0.25, 0.74, 0.86)
+    b.add_capsule_limb(handle_p1, lance_end, 0.011, 0.009, mat_metal, sectors=10)
+
+    # Angled brass spray nozzle tip
+    nozzle_end = (0.25, 0.71, 0.90)
+    b.add_capsule_limb(lance_end, nozzle_end, 0.018, 0.014, mat_brass, sectors=10)
+
+    # Subtle translucent green spray cone mist from nozzle
+    mist_pts = [nozzle_end, (0.25, 0.63, 1.00), (0.25, 0.54, 1.12)]
+    b.add_lofted_tube(mist_pts, [0.015, 0.055, 0.11], mat_mist, sectors=12, cap_start=False, cap_end=False)
+
+    b.export_glb(out_path)
+
 
 if __name__ == "__main__":
     generate_petani_model("C:/Users/Admin/.gemini/antigravity/scratch/Agrisafe/assets/models/petani_apd.glb")

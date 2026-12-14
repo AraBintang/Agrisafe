@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AgriSafe AR - Edukasi Keselamatan Kerja & WebAR</title>
-  
+  <meta name="theme-color" content="#2e7d32">
+  <meta name="description" content="AgriSafe AR - Aplikasi Edukasi Keselamatan Kerja (K3) dan Teknik Penyemprotan Pestisida Berbasis WebAR Tanpa Instalasi.">
+  <title>AgriSafe AR - Edukasi Keselamatan Kerja &amp; WebAR</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/images/leaf_logo.svg">
+  <link rel="manifest" href="manifest.json">
+
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+
   <!-- Google Model-Viewer untuk WebAR tanpa instal aplikasi -->
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 
@@ -17,10 +22,10 @@
 </head>
 <body>
   <div class="mobile-container">
-    
+
     <!-- TOP STATUS BAR -->
     <header class="app-header">
-      <div class="header-left">
+      <div class="header-left" onclick="navigateTo('view-home')" style="cursor:pointer;">
         <img src="assets/images/leaf_logo.svg" alt="AgriSafe Logo" class="brand-logo-img">
         <div class="header-brand">
           <h1>AgriSafe AR</h1>
@@ -28,24 +33,27 @@
         </div>
       </div>
       <div class="header-right">
-        <span class="badge-status-pill" id="systemStatusPill">Minggu 2: Ready</span>
+        <span class="badge-status-pill" id="systemStatusBadge">Online</span>
       </div>
     </header>
 
-    <!-- MAIN VIEWS -->
+    <!-- MAIN VIEWS (SPA) -->
     <main id="appMain">
-      
+
       <!-- SCREEN 1: BERANDA -->
-      <section id="view-home" class="app-view active">
+      <section id="view-home" class="app-view active" aria-label="Beranda">
         <!-- Hero Card with Farmer & Crops Graphic -->
         <div class="hero-banner-art">
           <div class="hero-svg-wrap">
             <img src="assets/images/hero_field.svg" alt="Edukasi K3 Pertanian" class="hero-bg-vector">
           </div>
           <div class="hero-overlay-content">
-            <span class="hero-pill">AgriSafe AR</span>
+            <div class="hero-top-row">
+              <span class="hero-pill">AgriSafe AR</span>
+              <span class="progress-mini-pill" id="homeProgressPill">Progres: 0%</span>
+            </div>
             <h2>Edukasi Keselamatan Kerja dan Teknik Penyemprotan Pestisida</h2>
-            <p>Lindungi diri Anda dengan standar APD dan simulasi WebAR interaktif.</p>
+            <p>Lindungi diri Anda dengan standar APD dan simulasi WebAR interaktif langsung dari browser.</p>
           </div>
         </div>
 
@@ -53,7 +61,7 @@
         <h3 class="section-title">Menu Utama</h3>
         <div class="menu-grid-4">
           <!-- Card 1: Materi Edukasi -->
-          <div class="feature-card card-green" onclick="navigateTo('view-education')">
+          <div class="feature-card card-green" onclick="navigateTo('view-education')" role="button" tabindex="0">
             <div class="f-icon-box bg-light-green">
               <span class="f-emoji">📖</span>
             </div>
@@ -62,7 +70,7 @@
           </div>
 
           <!-- Card 2: Simulasi AR -->
-          <div class="feature-card card-blue" onclick="navigateTo('view-ar')">
+          <div class="feature-card card-blue" onclick="navigateTo('view-ar')" role="button" tabindex="0">
             <div class="f-icon-box bg-light-blue">
               <span class="f-emoji">👓</span>
             </div>
@@ -71,7 +79,7 @@
           </div>
 
           <!-- Card 3: Panduan APD -->
-          <div class="feature-card card-teal" onclick="navigateTo('view-apd')">
+          <div class="feature-card card-teal" onclick="navigateTo('view-apd')" role="button" tabindex="0">
             <div class="f-icon-box bg-light-teal">
               <span class="f-emoji">🛡️</span>
             </div>
@@ -80,7 +88,7 @@
           </div>
 
           <!-- Card 4: Kuis -->
-          <div class="feature-card card-orange" onclick="navigateTo('view-quiz')">
+          <div class="feature-card card-orange" onclick="navigateTo('view-quiz')" role="button" tabindex="0">
             <div class="f-icon-box bg-light-orange">
               <span class="f-emoji">❓</span>
             </div>
@@ -90,7 +98,7 @@
         </div>
 
         <!-- Quick Access Feature: Simulasi Arah Angin -->
-        <div class="wind-highlight-card" onclick="navigateTo('view-wind')">
+        <div class="wind-highlight-card" onclick="navigateTo('view-wind')" role="button" tabindex="0">
           <div class="wind-hl-left">
             <span class="wind-hl-icon">💨</span>
             <div>
@@ -112,10 +120,17 @@
       </section>
 
       <!-- SCREEN 2: MATERI EDUKASI -->
-      <section id="view-education" class="app-view">
+      <section id="view-education" class="app-view" aria-label="Materi Edukasi">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')">←</button>
+          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
           <h2>Materi Edukasi</h2>
+        </div>
+
+        <!-- Module Selector Tabs -->
+        <div class="materi-tabs" role="tablist">
+          <button class="materi-tab active" onclick="renderMateriModule(0)" id="materi-tab-0">1. Bahaya</button>
+          <button class="materi-tab" onclick="renderMateriModule(1)" id="materi-tab-1">2. Prinsip 5T</button>
+          <button class="materi-tab" onclick="renderMateriModule(2)" id="materi-tab-2">3. Limbah 3K</button>
         </div>
 
         <!-- Module Content Card -->
@@ -145,24 +160,29 @@
       </section>
 
       <!-- SCREEN 3: SIMULASI AR (AUGMENTED REALITY) -->
-      <section id="view-ar" class="app-view">
+      <section id="view-ar" class="app-view" aria-label="Simulasi AR">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')">←</button>
+          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
           <h2>Simulasi AR</h2>
-          <button class="btn-toggle-cam" onclick="toggleCameraAR()" title="Ganti Mode Kamera">📷</button>
+          <div class="header-actions-group">
+            <button class="btn-toggle-cam active-state" onclick="toggleLabelsAR()" id="btnLabelsAR" title="Sembunyikan/Tampilkan Petunjuk Label">🏷️</button>
+            <button class="btn-toggle-cam" onclick="resetCameraAR()" title="Reset Posisi 3D">↺</button>
+            <button class="btn-toggle-cam" onclick="toggleCameraAR()" id="btnCamToggle" title="Aktif/Nonaktifkan Kamera">📷</button>
+          </div>
         </div>
 
         <!-- WebAR Viewport Container -->
-        <div class="ar-camera-viewport">
+        <div class="ar-camera-viewport" id="arViewport">
           <!-- Real-Time Camera Stream Video Background -->
           <video id="arVideoFeed" playsinline autoplay muted class="ar-video-stream"></video>
-          
+
           <!-- Virtual Background Fallback if Camera Permission Denied -->
           <div class="ar-camera-fallback" id="arCameraFallback">
             <div class="camera-grid-overlay"></div>
+            <div class="ar-reticle"></div>
           </div>
 
-          <!-- 3D Model-Viewer WebAR Overlay -->
+          <!-- 3D Model-Viewer WebAR Overlay (Manual rotate only by visitor) -->
           <model-viewer
             id="petaniModelViewer"
             src="assets/models/petani_apd.glb"
@@ -170,28 +190,48 @@
             ar
             ar-modes="webxr scene-viewer quick-look"
             camera-controls
-            auto-rotate
-            auto-rotate-delay="1000"
-            rotation-per-second="20deg"
-            shadow-intensity="1.5"
+            camera-orbit="22deg 78deg 2.85m"
+            camera-target="0m 0.78m 0.08m"
+            min-camera-orbit="auto auto 1.4m"
+            max-camera-orbit="auto auto 4.5m"
+            shadow-intensity="1.4"
             exposure="1.1"
             touch-action="pan-y">
-            
-            <!-- Hotspots for APD Components -->
-            <button class="view-hotspot" slot="hotspot-head" data-position="0 1.48 0.15" data-normal="0 0 1" onclick="showApdDetail('goggles')">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-label">Goggles &amp; Respirator</span>
+
+            <!-- Custom Loading Bar -->
+            <div class="ar-loading-bar" slot="progress-bar">
+              <div class="ar-loading-fill"></div>
+            </div>
+
+            <!-- Mobile WebXR / Scene Viewer Native AR Button -->
+            <button slot="ar-button" class="btn-native-ar-launch">
+              📱 Munculkan di Ruangan (WebXR)
             </button>
-            <button class="view-hotspot" slot="hotspot-suit" data-position="0 1.05 0.16" data-normal="0 0 1" onclick="showApdDetail('suit')">
+
+            <!-- Pointer Callout Hotspots (Positioned outward so model stays unobstructed) -->
+            <button class="view-hotspot pointer-right" slot="hotspot-goggles" data-position="0.095 1.525 0.12" data-normal="1 0 0" onclick="showApdDetail('goggles')">
               <span class="hotspot-dot"></span>
+              <span class="hotspot-line"></span>
+              <span class="hotspot-label">Kacamata Goggles</span>
+            </button>
+            <button class="view-hotspot pointer-left" slot="hotspot-masker" data-position="-0.09 1.435 0.14" data-normal="-1 0 0" onclick="showApdDetail('masker')">
+              <span class="hotspot-dot"></span>
+              <span class="hotspot-line"></span>
+              <span class="hotspot-label">Respirator Kimia</span>
+            </button>
+            <button class="view-hotspot pointer-left" slot="hotspot-suit" data-position="-0.205 1.12 0.06" data-normal="-1 0 0" onclick="showApdDetail('suit')">
+              <span class="hotspot-dot"></span>
+              <span class="hotspot-line"></span>
               <span class="hotspot-label">Wearpack K3</span>
             </button>
-            <button class="view-hotspot" slot="hotspot-gloves" data-position="0.32 0.76 0.28" data-normal="0 1 0" onclick="showApdDetail('gloves')">
+            <button class="view-hotspot pointer-right" slot="hotspot-gloves" data-position="0.285 0.85 0.34" data-normal="1 0 0" onclick="showApdDetail('gloves')">
               <span class="hotspot-dot"></span>
-              <span class="hotspot-label">Sarung Tangan Nitril</span>
+              <span class="hotspot-line"></span>
+              <span class="hotspot-label">Sarung Tangan</span>
             </button>
-            <button class="view-hotspot" slot="hotspot-boots" data-position="0.16 0.12 0.04" data-normal="0 0 1" onclick="showApdDetail('boots')">
+            <button class="view-hotspot pointer-left" slot="hotspot-boots" data-position="-0.19 0.14 0.04" data-normal="-1 0 0" onclick="showApdDetail('boots')">
               <span class="hotspot-dot"></span>
+              <span class="hotspot-line"></span>
               <span class="hotspot-label">Sepatu Boot</span>
             </button>
           </model-viewer>
@@ -207,7 +247,7 @@
         <!-- AR Description Banner -->
         <div class="ar-info-card">
           <p>
-            <strong>Fitur Simulasi AR:</strong> Memungkinkan pengguna melihat objek 3D petani dengan perlengkapan APD lengkap melalui kamera smartphone secara langsung untuk memahami fungsi setiap perlengkapan K3.
+            <strong>Fitur Simulasi AR:</strong> Geser layar untuk memutar model 3D secara bebas, cubit untuk memperbesar, atau ketuk nama panah penunjuk APD untuk melihat detailnya.
           </p>
         </div>
 
@@ -215,16 +255,16 @@
         <div class="ar-apd-panel" id="arApdPanel">
           <div class="panel-header">
             <h4 id="arPanelTitle">Detail Komponen APD</h4>
-            <button class="btn-close-panel" onclick="closeApdDetail()">✕</button>
+            <button class="btn-close-panel" onclick="closeApdDetail()" aria-label="Tutup">✕</button>
           </div>
           <p id="arPanelDesc">Klik titik pada model 3D untuk melihat penjelasan APD terkait.</p>
         </div>
       </section>
 
       <!-- SCREEN 4: SIMULASI ARAH ANGIN -->
-      <section id="view-wind" class="app-view">
+      <section id="view-wind" class="app-view" aria-label="Simulasi Arah Angin">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')">←</button>
+          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
           <h2>Arah Angin</h2>
           <button class="btn-icon-refresh" onclick="cycleWindDirection()" title="Ubah Arah">🔄</button>
         </div>
@@ -232,6 +272,7 @@
         <!-- Direction Banner -->
         <div class="wind-status-banner">
           <h3 id="windDirectionHeader">Arah Angin: Dari Kanan ke Kiri</h3>
+          <span class="wind-speed-sub" id="windSpeedLabel">Kecepatan Angin: 8 km/jam (Ideal)</span>
         </div>
 
         <!-- Wind Simulator Canvas -->
@@ -273,9 +314,9 @@
       </section>
 
       <!-- SCREEN 5: PANDUAN APD -->
-      <section id="view-apd" class="app-view">
+      <section id="view-apd" class="app-view" aria-label="Panduan APD">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')">←</button>
+          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
           <h2>Panduan APD</h2>
         </div>
 
@@ -288,7 +329,7 @@
           <!-- Right: Interactive APD Callouts list matching Mockup -->
           <div class="apd-callouts-col">
             <!-- 1. Masker / Respirator -->
-            <div class="apd-badge-card" onclick="selectApdGuide('masker')" id="apd-card-masker">
+            <div class="apd-badge-card active" onclick="selectApdGuide('masker')" id="apd-card-masker">
               <div class="apd-badge-icon">😷</div>
               <div class="apd-badge-content">
                 <h4>Masker / Respirator</h4>
@@ -334,21 +375,34 @@
           </div>
         </div>
 
+        <!-- Interactive Spec Detail Box -->
+        <div class="apd-spec-box" id="apdSpecBox">
+          <div class="spec-header-row">
+            <span class="spec-badge" id="apdSpecStandard">Standar: NIOSH N95 / Filter Organik</span>
+          </div>
+          <h4 id="apdSpecTitle">Masker / Respirator Kimia</h4>
+          <p id="apdSpecDesc">Menyaring partikel aerosol dan uap beracun pestisida. Hindari masker kain tipis 1 lapis karena tidak mampu menahan uap kimia.</p>
+        </div>
+
         <!-- Next Action Button -->
         <button class="btn btn-primary btn-full mt-3" onclick="navigateTo('view-quiz')">
-          Lanjut
+          Lanjut ke Kuis →
         </button>
       </section>
 
       <!-- SCREEN 6: KUIS -->
-      <section id="view-quiz" class="app-view">
+      <section id="view-quiz" class="app-view" aria-label="Kuis">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')">←</button>
+          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
           <h2>Kuis</h2>
         </div>
 
         <div class="quiz-card-box">
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quizProgressBar"></div>
+          </div>
           <div class="quiz-progress-meta">
+            <span class="quiz-topic-label">Evaluasi Pemahaman K3</span>
             <span class="quiz-step-tag" id="quizCounterLabel">1/5</span>
           </div>
 
@@ -369,12 +423,12 @@
       </section>
 
       <!-- SCREEN 7: HASIL EVALUASI -->
-      <section id="view-evaluation" class="app-view">
+      <section id="view-evaluation" class="app-view" aria-label="Hasil Evaluasi">
         <div class="eval-result-card">
           <div class="eval-trophy-wrap">
             <img src="assets/images/trophy.svg" alt="Trophy" class="eval-trophy-img">
           </div>
-          
+
           <h2 class="eval-main-title">Hasil Kuis</h2>
           <div class="score-display">
             <span class="score-label">Skor Anda</span>
@@ -385,6 +439,17 @@
             Bagus! Pemahaman Anda sudah baik.
           </div>
 
+          <div class="eval-stats-row">
+            <div class="eval-stat-pill pill-ok">
+              <span>Benar</span>
+              <strong id="evalCorrectCount">4</strong>
+            </div>
+            <div class="eval-stat-pill pill-err">
+              <span>Salah</span>
+              <strong id="evalWrongCount">1</strong>
+            </div>
+          </div>
+
           <p class="eval-subtext" id="evalSubtext">
             Anda telah menyelesaikan evaluasi materi K3 pestisida. Terapkan selalu prosedur keselamatan di lahan sawah.
           </p>
@@ -392,7 +457,7 @@
           <button class="btn btn-primary btn-full mt-4" onclick="navigateTo('view-home')">
             Kembali ke Menu
           </button>
-          
+
           <button class="btn btn-outline btn-full mt-2" onclick="restartQuiz()">
             🔄 Ulangi Kuis
           </button>
@@ -400,9 +465,9 @@
       </section>
 
       <!-- SCREEN 8: PROFIL -->
-      <section id="view-profile" class="app-view">
+      <section id="view-profile" class="app-view" aria-label="Profil">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')">←</button>
+          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
           <h2>Profil</h2>
         </div>
 
@@ -413,6 +478,21 @@
           </div>
           <h3 id="profileNameDisplay">Gilang Hanif Yuananta</h3>
           <p id="profileEmailDisplay">gilang@gmail.com</p>
+
+          <div class="profile-summary-stats">
+            <div class="p-stat-box">
+              <span class="p-stat-val" id="statMateriCount">0/3</span>
+              <span class="p-stat-lbl">Materi</span>
+            </div>
+            <div class="p-stat-box">
+              <span class="p-stat-val" id="statHighScore">-</span>
+              <span class="p-stat-lbl">Skor Terbaik</span>
+            </div>
+            <div class="p-stat-box">
+              <span class="p-stat-val" id="statScanCount">1</span>
+              <span class="p-stat-lbl">Scan AR</span>
+            </div>
+          </div>
         </div>
 
         <!-- Profile Menu List matching Mockup -->
@@ -453,25 +533,28 @@
             <span class="item-arrow">›</span>
           </div>
         </div>
-
-        <!-- Profile Detail Modal / Bottom Sheet -->
-        <div class="modal-overlay" id="profileModal" style="display: none;">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h4 id="modalTitle">Informasi</h4>
-              <button class="modal-close-btn" onclick="closeProfileModal()">✕</button>
-            </div>
-            <div class="modal-body" id="modalBody">
-              <!-- Injected by JS -->
-            </div>
-          </div>
-        </div>
       </section>
 
     </main>
 
+    <!-- GLOBAL MODAL SHEET (Digunakan di Profil & Simulasi AR) -->
+    <div class="modal-overlay" id="profileModal" style="display: none;" onclick="if(event.target === this) closeProfileModal()">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 id="modalTitle">Informasi</h4>
+          <button class="modal-close-btn" onclick="closeProfileModal()" aria-label="Tutup">✕</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
     <!-- BOTTOM NAVIGATION BAR matching Mockup: Beranda, Scan, Katalog, Profil -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
       <button class="nav-item active" onclick="navigateTo('view-home')" id="nav-btn-home">
         <span class="nav-icon">🏠</span>
         <span class="nav-label">Beranda</span>
