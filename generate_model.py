@@ -402,18 +402,19 @@ def eval_bezier(p0, p1, p2, p3, steps=10):
 def generate_petani_model(out_path):
     b = GlbBuilder()
 
-    # Materials (Sesuai APD Sederhana Petani: Baju & Celana Panjang Hijau Tua, Topi Hijau, Sarung Tangan Tosca, Boots)
-    mat_yellow = b.add_material("APD_BajuPetani", 0.14, 0.36, 0.17, roughness=0.65, metallic=0.02)
-    mat_yellow_dark = b.add_material("APD_TopiCelana", 0.09, 0.24, 0.12, roughness=0.70, metallic=0.02)
-    mat_skin = b.add_material("Skin_Face", 0.84, 0.66, 0.52, roughness=0.65, metallic=0.0)
-    mat_boots = b.add_material("APD_Boots", 0.10, 0.14, 0.11, roughness=0.35, metallic=0.08)
-    mat_boot_sole = b.add_material("APD_BootSole", 0.20, 0.22, 0.20, roughness=0.6, metallic=0.05)
-    mat_gloves = b.add_material("APD_NitrileGloves", 0.05, 0.55, 0.45, roughness=0.32, metallic=0.06)
+    # Materials (Sesuai Gambar BASF: Kemeja Biru Muda, Celana Biru Tua, Wajah Terbuka, Tangki Kuning, Sarung Tangan Biru, Sepatu Tertutup)
+    mat_yellow = b.add_material("Baju_KemejaBiru", 0.65, 0.80, 0.88, roughness=0.65, metallic=0.02)
+    mat_yellow_dark = b.add_material("Celana_BiruTua", 0.16, 0.24, 0.36, roughness=0.70, metallic=0.02)
+    mat_hair = b.add_material("Rambut_Hitam", 0.10, 0.09, 0.08, roughness=0.80, metallic=0.0)
+    mat_skin = b.add_material("Skin_Face", 0.86, 0.68, 0.54, roughness=0.60, metallic=0.0)
+    mat_boots = b.add_material("APD_Boots", 0.20, 0.22, 0.24, roughness=0.40, metallic=0.05)
+    mat_boot_sole = b.add_material("APD_BootSole", 0.12, 0.12, 0.12, roughness=0.7, metallic=0.02)
+    mat_gloves = b.add_material("APD_NitrileGloves", 0.08, 0.58, 0.72, roughness=0.32, metallic=0.06)
     mat_respirator = b.add_material("APD_Respirator", 0.88, 0.90, 0.92, roughness=0.45, metallic=0.12)
     mat_filter = b.add_material("APD_RespiratorFilter", 0.22, 0.24, 0.28, roughness=0.55, metallic=0.25)
-    mat_goggle_frame = b.add_material("Goggle_Frame", 0.16, 0.17, 0.20, roughness=0.35, metallic=0.20)
+    mat_goggle_frame = b.add_material("Eye_Dark", 0.12, 0.12, 0.14, roughness=0.35, metallic=0.10)
     mat_goggle_lens = b.add_material("Goggle_Lens", 0.38, 0.85, 0.98, roughness=0.10, metallic=0.55, alpha=0.82)
-    mat_tank = b.add_material("Sprayer_Tank", 0.06, 0.54, 0.84, roughness=0.32, metallic=0.10)
+    mat_tank = b.add_material("Sprayer_Tank", 0.95, 0.72, 0.12, roughness=0.35, metallic=0.08)
     mat_tank_lid = b.add_material("Sprayer_Lid", 0.90, 0.22, 0.16, roughness=0.45, metallic=0.10)
     mat_strap = b.add_material("Sprayer_StrapHose", 0.16, 0.17, 0.19, roughness=0.75, metallic=0.05)
     mat_metal = b.add_material("Sprayer_Lance", 0.76, 0.78, 0.82, roughness=0.22, metallic=0.88)
@@ -453,46 +454,44 @@ def generate_petani_model(out_path):
     )
 
     # ==========================================================
-    # 2. NECK, HEAD, HOOD, GOGGLES & RESPIRATOR
+    # 2. NECK, OPEN HUMAN HEAD, HAIR, EYES, NOSE & SMILE
     # ==========================================================
-    # Neck
-    b.add_capsule_limb((0.0, 1.31, 0.0), (0.0, 1.40, 0.01), 0.068, 0.064, mat_yellow, sectors=14)
+    # Neck (skin)
+    b.add_capsule_limb((0.0, 1.31, 0.0), (0.0, 1.40, 0.01), 0.062, 0.058, mat_skin, sectors=14)
 
-    # Cranium / Protective Yellow Hood (anatomical egg-shaped human head)
-    b.add_ellipsoid(0.0, 1.50, -0.005, 0.118, 0.145, 0.132, mat_yellow, rings=14, sectors=20)
-    # Hood rim framing face
-    b.add_ellipsoid(0.0, 1.495, 0.025, 0.112, 0.132, 0.112, mat_yellow_dark, rings=10, sectors=16)
-    # Human face area (upper cheeks/forehead visible between hood & mask)
-    b.add_ellipsoid(0.0, 1.49, 0.055, 0.088, 0.105, 0.085, mat_skin, rings=12, sectors=16)
+    # Human Head (full skin)
+    b.add_ellipsoid(0.0, 1.50, 0.005, 0.108, 0.132, 0.118, mat_skin, rings=16, sectors=22)
 
-    # Safety Goggles (wrapped smoothly around eyes)
-    b.add_ellipsoid(0.0, 1.525, 0.115, 0.095, 0.040, 0.042, mat_goggle_frame, rings=10, sectors=16)
-    # Left & Right clear/cyan lenses
-    b.add_ellipsoid(-0.040, 1.525, 0.144, 0.036, 0.025, 0.015, mat_goggle_lens, rings=8, sectors=12)
-    b.add_ellipsoid(0.040, 1.525, 0.144, 0.036, 0.025, 0.015, mat_goggle_lens, rings=8, sectors=12)
-    # Goggle elastic strap around hood
-    b.add_lofted_tube(
-        [(0.09, 1.525, 0.10), (0.122, 1.525, 0.0), (0.0, 1.525, -0.140), (-0.122, 1.525, 0.0), (-0.09, 1.525, 0.10)],
-        0.014, mat_goggle_frame, sectors=8, cap_start=False, cap_end=False
-    )
+    # Hair (top & back of head, natural male farmer hairstyle)
+    b.add_ellipsoid(0.0, 1.555, -0.015, 0.114, 0.095, 0.122, mat_hair, rings=14, sectors=20)
+    b.add_ellipsoid(0.0, 1.505, -0.055, 0.110, 0.110, 0.085, mat_hair, rings=12, sectors=16)
 
-    # Chemical Respirator Mask (contoured nose/mouth cup + dual angled cartridge filters)
-    b.add_ellipsoid(0.0, 1.445, 0.122, 0.058, 0.052, 0.050, mat_respirator, rings=10, sectors=14, rot_x=-0.2)
-    # Central exhale valve
-    b.add_capsule_limb((0.0, 1.435, 0.155), (0.0, 1.428, 0.175), 0.018, 0.016, mat_filter, sectors=10)
-    # Twin side chemical cartridges
-    b.add_capsule_limb((-0.045, 1.440, 0.125), (-0.088, 1.432, 0.158), 0.028, 0.030, mat_filter, sectors=12)
-    b.add_capsule_limb((0.045, 1.440, 0.125), (0.088, 1.432, 0.158), 0.028, 0.030, mat_filter, sectors=12)
+    # Ears
+    b.add_ellipsoid(-0.108, 1.495, 0.0, 0.018, 0.032, 0.022, mat_skin, rings=8, sectors=10)
+    b.add_ellipsoid(0.108, 1.495, 0.0, 0.018, 0.032, 0.022, mat_skin, rings=8, sectors=10)
+
+    # Eyes & Eyebrows
+    b.add_ellipsoid(-0.038, 1.515, 0.110, 0.014, 0.012, 0.010, mat_goggle_frame, rings=8, sectors=10)
+    b.add_ellipsoid(0.038, 1.515, 0.110, 0.014, 0.012, 0.010, mat_goggle_frame, rings=8, sectors=10)
+    b.add_capsule_limb((-0.055, 1.540, 0.106), (-0.022, 1.542, 0.110), 0.007, 0.006, mat_hair, sectors=6)
+    b.add_capsule_limb((0.022, 1.542, 0.110), (0.055, 1.540, 0.106), 0.006, 0.007, mat_hair, sectors=6)
+
+    # Nose
+    b.add_ellipsoid(0.0, 1.485, 0.122, 0.014, 0.020, 0.018, mat_skin, rings=8, sectors=10)
+
+    # Gentle Smile
+    b.add_capsule_limb((-0.028, 1.448, 0.108), (0.0, 1.442, 0.114), 0.005, 0.005, mat_hair, sectors=6)
+    b.add_capsule_limb((0.0, 1.442, 0.114), (0.028, 1.448, 0.108), 0.005, 0.005, mat_hair, sectors=6)
 
     # ==========================================================
-    # 3. LEGS & RUBBER SAFETY BOOTS (Human stance)
+    # 3. LEGS (DARK BLUE PANTS) & CLOSED BOOTS
     # ==========================================================
     # Left Leg: Hip -> Knee -> Ankle
-    b.add_capsule_limb((-0.115, 0.82, 0.0), (-0.125, 0.50, 0.015), 0.086, 0.068, mat_yellow, sectors=14)
-    b.add_capsule_limb((-0.125, 0.50, 0.015), (-0.130, 0.22, -0.01), 0.066, 0.056, mat_yellow, sectors=14)
+    b.add_capsule_limb((-0.115, 0.82, 0.0), (-0.125, 0.50, 0.015), 0.086, 0.068, mat_yellow_dark, sectors=14)
+    b.add_capsule_limb((-0.125, 0.50, 0.015), (-0.130, 0.22, -0.01), 0.066, 0.056, mat_yellow_dark, sectors=14)
 
     # Right Leg: Hip -> Knee -> Ankle
-    b.add_capsule_limb((0.115, 0.82, 0.0), (0.125, 0.50, 0.025), 0.086, 0.068, mat_yellow, sectors=14)
+    b.add_capsule_limb((0.115, 0.82, 0.0), (0.125, 0.50, 0.025), 0.086, 0.068, mat_yellow_dark, sectors=14)
     b.add_capsule_limb((0.125, 0.50, 0.025), (0.130, 0.22, 0.01), 0.066, 0.056, mat_yellow, sectors=14)
 
     # Sculpted Rubber Boots (Shaft + Ankle + Rounded Foot + Yellow Grip Sole)
