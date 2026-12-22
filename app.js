@@ -358,6 +358,7 @@ function setCameraStatus(message, isError) {
 function switchArModel(mode) {
   const viewer = document.getElementById('arViewer');
   const badge = document.getElementById('arStageBadge');
+  const badgeIcon = document.getElementById('arStageBadgeIcon');
   const badgeText = document.getElementById('arStageBadgeText');
   const desc = document.getElementById('arModelDesc');
   if (!viewer) return;
@@ -373,12 +374,14 @@ function switchArModel(mode) {
     viewer.setAttribute('src', 'assets/models/petani_apd_benar.glb?v=3.1.1');
     viewer.setAttribute('alt', 'Model 3D Pak Tani dengan APD lengkap');
     badge.classList.remove('is-danger');
+    if (badgeIcon) badgeIcon.setAttribute('href', '#i-check');
     badgeText.textContent = 'Pakai APD Lengkap';
     desc.textContent = 'Pak Tani memakai caping, kacamata, masker, baju dan celana panjang, sarung tangan, dan sepatu bot. Aman dari racun pestisida!';
   } else {
     viewer.setAttribute('src', 'assets/models/petani_apd_salah.glb?v=3.1.1');
     viewer.setAttribute('alt', 'Model 3D Pak Tani tanpa pengamanan');
     badge.classList.add('is-danger');
+    if (badgeIcon) badgeIcon.setAttribute('href', '#i-warning');
     badgeText.textContent = 'Tanpa Pengamanan!';
     desc.textContent = 'Pak Tani hanya membawa alat semprot tanpa caping, tanpa masker, tanpa sarung tangan, dan tanpa sepatu bot. Ini sangat berbahaya!';
   }
