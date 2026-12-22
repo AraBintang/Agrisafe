@@ -1,108 +1,68 @@
-# 🌿 AgriSafe AR
-> **Aplikasi Edukasi Keselamatan Kerja dan Teknik Penyemprotan Pestisida Berbasis WebAR**
+# AgriSafe Kids
 
-[![Platform](https://img.shields.io/badge/Platform-WebAR%20%7C%20PWA-green.svg)](https://github.com/AraBintang/Agrisafe)
-[![Milestone](https://img.shields.io/badge/Milestone-Minggu%204%20(Final)-success.svg)](https://github.com/AraBintang/Agrisafe)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/Status-Siap%20Asistensi%20%26%20Production-success.svg)](https://github.com/AraBintang/Agrisafe)
+Aplikasi web edukasi keselamatan dan kesehatan kerja (K3) pertanian untuk anak **TK dan SD**. Anak belajar mengenal pestisida, melihat alat pelindung diri (APD) Pak Tani dalam model 3D dan kamera AR, mencoba simulasi arah angin, mempelajari pertolongan pertama (P3K), dan menguji pemahaman lewat kuis berbintang — langsung dari browser, tanpa instalasi.
 
----
+**Versi live:** https://arabintang.github.io/Agrisafe/
 
-## 📌 1. Tentang Proyek
+## Fitur
 
-**AgriSafe AR** adalah aplikasi web interaktif (Web App / PWA) yang dirancang untuk meningkatkan kesadaran keselamatan dan kesehatan kerja (K3) serta teknik penyemprotan pestisida yang aman bagi petani, praktisi pertanian, dan akademisi.
+| Layar | Isi |
+|---|---|
+| Beranda | Sapaan dengan nama anak, ilustrasi sawah beranimasi bersama maskot Pak Tani, peta petualangan 4 pemberhentian, dan 6 kartu menu belajar |
+| Kenal Pestisida | 4 bab materi: apa itu pestisida, penggunaan yang benar, tanda bahaya di botol, dan kebiasaan bersih setelah menyemprot |
+| APD Pak Tani 3D | Model 3D Pak Tani (cara benar memakai APD lengkap vs cara salah tanpa pengamanan) dengan `<model-viewer>`, kamera live di belakang model, dan 6 chip APD berisi fungsi tiap pelindung |
+| Simulasi Arah Angin | Animasi canvas Pak Tani menyemprot dengan kabut partikel; anak mencoba angin dari belakang, dari depan, dan angin kencang |
+| Pertolongan P3K | 4 langkah pertolongan pertama jika terkena kulit, mata, terhirup, atau tertelan |
+| Kuis Pintar | 6 soal pilihan ganda dengan umpan balik benar/salah dan penjelasan langsung di tiap soal |
+| Hasil Kuis | Skor 0–100, bintang, jumlah jawaban benar/salah, dan confetti bintang |
+| Profil & Bintang | Nama anak (bisa diubah), nilai kuis tertinggi, APD yang sudah dijelajahi, progres petualangan, dan tombol hapus data |
 
-Dengan menggunakan teknologi **WebAR (Web-based Augmented Reality)**, pengguna dapat melihat visualisasi model 3D simulasi Alat Pelindung Diri (APD) dan simulasi arah angin **langsung dari browser smartphone (Google Chrome / Safari) tanpa perlu mengunduh atau menginstal aplikasi apa pun dari Google Play Store atau Apple App Store.**
+Progres belajar (nama, nilai tertinggi, APD yang dibuka, peta petualangan) tersimpan di `localStorage` perangkat anak. Aplikasi adalah PWA: service worker menyimpan aset inti termasuk kedua model 3D, sehingga aplikasi tetap bisa dibuka saat offline setelah kunjungan pertama.
 
----
+## Teknologi
 
-## 📱 2. 8 Fitur Antarmuka Aplikasi (Finalisasi Minggu ke-1 s.d. Minggu ke-4)
+- HTML, CSS, dan JavaScript vanilla (tanpa framework dan tanpa proses build)
+- [Google model-viewer](https://modelviewer.dev/) 3.4.0 untuk model 3D dan WebAR (`webxr scene-viewer quick-look`)
+- Canvas 2D untuk simulasi arah angin
+- Font Baloo 2 (judul) dan Nunito (isi) dari Google Fonts
+- Ikon dan maskot Pak Tani digambar sebagai inline SVG; tidak ada emoji di antarmuka
+- PWA: `manifest.json` + service worker `sw.js`
+- Navigasi hash (`#/beranda`, `#/materi`, `#/apd`, `#/angin`, `#/p3k`, `#/kuis`, `#/hasil`, `#/profil`) sehingga tombol back browser bekerja
 
-| No | Modul / Fitur | Deskripsi Implementasi Sistem | Status |
-|:--:|:---|:---|:---:|
-| 1 | **Beranda** | Menu navigasi utama mobile modern dengan hero art petani di sawah, indikator progres K3, 4 kartu fitur utama, pintasan simulasi arah angin, dan notifikasi keselamatan. | ✅ Selesai |
-| 2 | **Materi Edukasi** | 3 Modul interaktif dengan tab navigasi: Bahaya Pestisida, Prinsip 5 Tepat penyemprotan, dan SOP Pengelolaan Limbah Wadah (Metode 3K). | ✅ Selesai |
-| 3 | **Simulasi AR (WebAR)** | Integrasi kamera live HP dengan model 3D (`petani_apd.glb`), `<model-viewer>` WebXR/Scene Viewer, hotspot interaktif APD, modal Marker Hiro, putar otomatis, & shutter capture. | ✅ Selesai |
-| 4 | **Simulasi Arah Angin** | Simulator interaktif Canvas HiDPI dengan visual petani semprot, animasi kabut partikel semprotan & hembusan angin, dan deteksi kondisi aman vs berbahaya. | ✅ Selesai |
-| 5 | **Panduan APD** | Tampilan anatomis APD interaktif dengan 5 kartu spesifikasi standar K3 (NIOSH, ANSI Z87.1, EN 374, Coverall, Boot Karet). | ✅ Selesai |
-| 6 | **Kuis Interaktif** | Uji pemahaman 5 soal studi kasus SOP penyemprotan di lapangan dengan progress bar, sorotan jawaban benar/salah, dan penjelasan ilmiah instan. | ✅ Selesai |
-| 7 | **Hasil Evaluasi** | Penghitungan skor otomatis skala 0–100, jumlah benar/salah, piala evaluasi, pesan motivasi kepatuhan K3, dan penyimpanan riwayat otomatis. | ✅ Selesai |
-| 8 | **Profil & PWA Offline** | Profil dapat diedit langsung di modal Pengaturan, statistik progres belajar, riwayat scan & kuis (`LocalStorage`), serta dukungan offline via Service Worker (`sw.js`). | ✅ Selesai |
-
----
-
-## 👥 3. Pembagian Tanggung Jawab Tim (Sistem & Jurnal Ilmiah)
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│                   AGRISAFE AR - TIM PENGEMBANG                         │
-├──────────────┬────────────────────────────┬────────────────────────────┤
-│ Anggota      │ Tanggung Jawab Web App     │ Tanggung Jawab Laporan     │
-├──────────────┼────────────────────────────┼────────────────────────────┤
-│ Orang 1      │ Frontend Layout & Edukasi  │ Bab 1 & Bab 2              │
-│              │ (Menu 1, Menu 2, Menu 5)   │ (Pendahuluan & Teori K3)   │
-├──────────────┼────────────────────────────┼────────────────────────────┤
-│ Orang 2      │ Core WebAR & Simulasi      │ Bab 3                      │
-│              │ (Menu 3, Menu 4, 3D GLB)   │ (Metodologi & WebAR)       │
-├──────────────┼────────────────────────────┼────────────────────────────┤
-│ Orang 3      │ Logika Kuis & Evaluasi     │ Bab 4                      │
-│              │ (Menu 6 & Menu 7)          │ (Implementasi Kode & UI)   │
-├──────────────┼────────────────────────────┼────────────────────────────┤
-│ Orang 4      │ Profil, Data, QA & PWA     │ Bab 5 & Pengujian          │
-│              │ (Menu 8, Storage, Testing) │ (Black Box, SUS, Simpulan) │
-└──────────────┴────────────────────────────┴────────────────────────────┘
-```
-
----
-
-## 📂 4. Struktur Berkas Proyek (Lengkap Minggu ke-4)
+## Struktur berkas
 
 ```
 Agrisafe/
+├── index.html                 # 8 layar aplikasi + sprite ikon SVG + maskot
+├── style.css                  # Sistem desain "buku cerita sawah", responsif HP–desktop
+├── app.js                     # Routing, AR/kamera, simulasi angin, kuis, profil, PWA
+├── manifest.json              # Manifest PWA
+├── sw.js                      # Service worker (cache offline)
 ├── assets/
 │   ├── images/
-│   │   ├── hero_field.svg         # Vektor lanskap sawah & petani
-│   │   ├── pesticide_warning.svg  # Vektor botol pestisida & simbol bahaya
-│   │   ├── apd_farmer.svg         # Vektor anatomi perlengkapan APD
-│   │   ├── trophy.svg             # Vektor piala hasil evaluasi
-│   │   └── leaf_logo.svg          # Logo daun AgriSafe AR
+│   │   ├── icon-192.png       # Ikon PWA
+│   │   ├── icon-512.png       # Ikon PWA
+│   │   └── leaf_logo.svg      # Logo daun
 │   └── models/
-│       └── petani_apd.glb         # Model 3D biner GLTF petani APD low-poly (~45 KB)
-├── docs/
-│   └── laporan_akhir_qa.html      # Laporan Bab 1-5, Black Box Testing & Kalkulator SUS
-├── app.js                         # Logika SPA, hash routing, kamera AR, kuis, canvas angin
-├── index.html                     # 8 Layar antarmuka mobile responsif (PWA Ready)
-├── style.css                      # Desain visual modern tema hijau pertanian
-├── manifest.json                  # Manifest PWA (installable di HP)
-├── sw.js                          # Service Worker untuk caching & mode offline
-├── .nojekyll                      # Konfigurasi GitHub Pages
-├── presentasi_asistensi.html      # Slide presentasi interaktif untuk asistensi
-├── generate_model.py              # Script generator aset model 3D .glb
-├── generate_svgs.py               # Script generator aset ilustrasi vektor .svg
-├── proposal_rancang_bangun.html   # Proposal rancang bangun proyek
-├── Rancang_Bangun_Aplikasi_AgriSafe_AR.pdf
-└── README.md
+│       ├── petani_apd_benar.glb   # Model 3D Pak Tani memakai APD lengkap
+│       └── petani_apd_salah.glb   # Model 3D Pak Tani tanpa pengamanan
+├── presentasi_asistensi.html  # Slide presentasi asistensi
+├── proposal_rancang_bangun.html
+└── docs/
+    └── laporan_akhir_qa.html
 ```
 
----
+## Menjalankan secara lokal
 
-## 🚀 5. Cara Menjalankan Demo & Asistensi Lokal
+Service worker dan kamera membutuhkan konteks aman (HTTPS atau localhost), jadi jalankan lewat server lokal, bukan membuka berkas langsung:
 
-### Opsi A: Menggunakan Live Server / Python HTTP Server (Direkomendasikan)
-Agar fitur **Service Worker (PWA)** dan **SPA Hash Routing** berjalan optimal saat asistensi:
 ```bash
 python -m http.server 8080
 ```
-Lalu buka di browser:
-- **Aplikasi Utama:** `http://localhost:8080/index.html`
-- **Slide Presentasi Asistensi:** `http://localhost:8080/presentasi_asistensi.html`
-- **Laporan Akhir, Black Box & SUS:** `http://localhost:8080/docs/laporan_akhir_qa.html`
 
-### Opsi B: Publikasi Live via GitHub Pages
-Setelah tahap asistensi selesai dan kode di-push ke `main`:
-1. Masuk ke **Settings > Pages > Deploy from branch `main` / `(root)`**.
-2. Buka `https://arabintang.github.io/Agrisafe/` di smartphone untuk menggunakan WebAR berbasis HTTPS.
+Lalu buka `http://localhost:8080/` di browser. Fitur kamera AR bekerja di localhost dan di versi live HTTPS; izin kamera diminta hanya saat tombol "Nyalakan Kamera AR" ditekan.
 
----
+## Catatan
 
-*AgriSafe AR &bull; Proyek Kolaborasi Mahasiswa 2026*
+- Materi disusun untuk anak TK–SD dengan bahasa sederhana dan pendampingan orang dewasa tetap dianjurkan, terutama pada bagian tanda bahaya dan P3K.
+- Model 3D petani dibuat prosedural dengan `generate_model.py`; ilustrasi SVG lama dibuat dengan `generate_svgs.py`.

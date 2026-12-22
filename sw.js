@@ -1,55 +1,73 @@
-const CACHE_NAME = 'agrisafe-ar-v1.4.1';
+/**
+ * AgriSafe Kids — service worker
+ * Precache aset inti aplikasi (termasuk kedua model 3D Pak Tani)
+ * agar aplikasi tetap bisa dibuka saat offline.
+ */
+'use strict';
+
+const CACHE_NAME = 'agrisafe-kids-v3.0.0';
+
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.json',
-  './assets/models/petani_apd.glb',
-  './assets/images/hero_field.svg',
-  './assets/images/pesticide_warning.svg',
-  './assets/images/apd_farmer.svg',
-  './assets/images/trophy.svg',
-  './assets/images/leaf_logo.svg'
+  './assets/images/icon-192.png',
+  './assets/images/icon-512.png',
+  './assets/images/leaf_logo.svg',
+  './assets/models/petani_apd_benar.glb',
+  './assets/models/petani_apd_salah.glb'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(CORE_ASSETS);
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== location.origin) return;
 
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Navigasi halaman: jaringan dulu, jatuh ke index tersimpan saat offline
+  // (hash routing membuat semua layar hidup di index.html yang sama).
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // Aset lain: sajikan cache sambil memperbarui di latar belakang.
   event.respondWith(
     caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const clone = networkResponse.clone();
+      const network = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
           }
-          return networkResponse;
+          return response;
         })
         .catch(() => cached);
-      return cached || fetchPromise;
+      return cached || network;
     })
   );
 });
