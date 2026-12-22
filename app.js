@@ -364,6 +364,26 @@ function toggleApdPart(part, btnEl) {
   }
 }
 
+function switchArModel(mode, btnEl) {
+  const viewer = document.getElementById('arViewer');
+  const titleEl = document.getElementById('apdInfoTitle');
+  const descEl = document.getElementById('apdInfoDesc');
+  if (!viewer) return;
+
+  document.querySelectorAll('#view-apd-game .btn-action').forEach(b => b.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+
+  if (mode === 'benar') {
+    viewer.setAttribute('src', 'assets/models/petani_apd_benar.glb');
+    titleEl.innerText = '✅ Cara Benar: Memakai APD Lengkap';
+    descEl.innerText = 'Pak Tani memakai Caping, Masker, Baju Lengan Pendek, Celana Panjang, Sarung Tangan, dan Sepatu Boot sehingga aman dari racun pestisida.';
+  } else {
+    viewer.setAttribute('src', 'assets/models/petani_apd_salah.glb');
+    titleEl.innerText = '❌ Cara Salah: Tanpa Pengamanan (Berbahaya!)';
+    descEl.innerText = 'Pak Tani hanya membawa alat semprot tanpa caping, tanpa masker, tanpa sarung tangan, tanpa sepatu boot, dan hanya memakai celana pendek. Ini sangat berbahaya!';
+  }
+}
+
 function showApdInfoOnly(part) {
   const info = APD_DETAILS[part];
   if (info) {

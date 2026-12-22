@@ -399,18 +399,20 @@ def eval_bezier(p0, p1, p2, p3, steps=10):
     return pts
 
 
-def generate_petani_model(out_path):
+def generate_petani_model(out_path, mode="benar"):
     b = GlbBuilder()
+    is_benar = (mode == "benar")
 
-    # Materials (Sesuai Gambar BASF: Kemeja Biru Muda, Celana Biru Tua, Wajah Terbuka, Tangki Kuning, Sarung Tangan Biru, Sepatu Tertutup)
+    # Materials
     mat_yellow = b.add_material("Baju_KemejaBiru", 0.65, 0.80, 0.88, roughness=0.65, metallic=0.02)
     mat_yellow_dark = b.add_material("Celana_BiruTua", 0.16, 0.24, 0.36, roughness=0.70, metallic=0.02)
+    mat_caping = b.add_material("Topi_Caping", 0.78, 0.62, 0.32, roughness=0.82, metallic=0.0)
     mat_hair = b.add_material("Rambut_Hitam", 0.10, 0.09, 0.08, roughness=0.80, metallic=0.0)
     mat_skin = b.add_material("Skin_Face", 0.86, 0.68, 0.54, roughness=0.60, metallic=0.0)
     mat_boots = b.add_material("APD_Boots", 0.20, 0.22, 0.24, roughness=0.40, metallic=0.05)
     mat_boot_sole = b.add_material("APD_BootSole", 0.12, 0.12, 0.12, roughness=0.7, metallic=0.02)
     mat_gloves = b.add_material("APD_NitrileGloves", 0.08, 0.58, 0.72, roughness=0.32, metallic=0.06)
-    mat_respirator = b.add_material("APD_Respirator", 0.88, 0.90, 0.92, roughness=0.45, metallic=0.12)
+    mat_respirator = b.add_material("APD_Respirator", 0.94, 0.96, 0.98, roughness=0.45, metallic=0.05)
     mat_filter = b.add_material("APD_RespiratorFilter", 0.22, 0.24, 0.28, roughness=0.55, metallic=0.25)
     mat_goggle_frame = b.add_material("Eye_Dark", 0.12, 0.12, 0.14, roughness=0.35, metallic=0.10)
     mat_goggle_lens = b.add_material("Goggle_Lens", 0.38, 0.85, 0.98, roughness=0.10, metallic=0.55, alpha=0.82)
@@ -483,49 +485,57 @@ def generate_petani_model(out_path):
     b.add_capsule_limb((-0.028, 1.448, 0.108), (0.0, 1.442, 0.114), 0.005, 0.005, mat_hair, sectors=6)
     b.add_capsule_limb((0.0, 1.442, 0.114), (0.028, 1.448, 0.108), 0.005, 0.005, mat_hair, sectors=6)
 
+    if is_benar:
+        # Caping (Topi Kerucut Petani)
+        b.add_capsule_limb((0.0, 1.56, 0.0), (0.0, 1.72, 0.0), 0.22, 0.02, mat_caping, sectors=20)
+        # Masker Kain/Medis
+        b.add_ellipsoid(0.0, 1.45, 0.105, 0.062, 0.042, 0.036, mat_respirator, rings=10, sectors=14)
+
     # ==========================================================
-    # 3. LEGS (DARK BLUE PANTS) & CLOSED BOOTS
+    # 3. LEGS (CELANA PANJANG VS CELANA PENDEK) & BOOTS VS BARE FEET
     # ==========================================================
+    leg_lower_mat = mat_yellow_dark if is_benar else mat_skin
     # Left Leg: Hip -> Knee -> Ankle
     b.add_capsule_limb((-0.115, 0.82, 0.0), (-0.125, 0.50, 0.015), 0.086, 0.068, mat_yellow_dark, sectors=14)
-    b.add_capsule_limb((-0.125, 0.50, 0.015), (-0.130, 0.22, -0.01), 0.066, 0.056, mat_yellow_dark, sectors=14)
+    b.add_capsule_limb((-0.125, 0.50, 0.015), (-0.130, 0.22, -0.01), 0.066, 0.056, leg_lower_mat, sectors=14)
 
     # Right Leg: Hip -> Knee -> Ankle
     b.add_capsule_limb((0.115, 0.82, 0.0), (0.125, 0.50, 0.025), 0.086, 0.068, mat_yellow_dark, sectors=14)
-    b.add_capsule_limb((0.125, 0.50, 0.025), (0.130, 0.22, 0.01), 0.066, 0.056, mat_yellow, sectors=14)
+    b.add_capsule_limb((0.125, 0.50, 0.025), (0.130, 0.22, 0.01), 0.066, 0.056, leg_lower_mat, sectors=14)
 
-    # Sculpted Rubber Boots (Shaft + Ankle + Rounded Foot + Yellow Grip Sole)
-    for side, z_off in [(-0.130, -0.01), (0.130, 0.01)]:
-        # Boot shaft
-        b.add_capsule_limb((side, 0.25, z_off), (side, 0.065, z_off), 0.062, 0.056, mat_boots, sectors=14)
-        # Foot upper / rounded toe
-        b.add_ellipsoid(side, 0.048, z_off + 0.055, 0.058, 0.045, 0.115, mat_boots, rings=10, sectors=14)
-        # Yellow safety boot sole
-        b.add_ellipsoid(side, 0.015, z_off + 0.055, 0.061, 0.016, 0.118, mat_boot_sole, rings=6, sectors=14)
+    # Footwear: Sepatu Boots (Benar) vs Kaki Telanjang (Salah)
+    if is_benar:
+        for side, z_off in [(-0.130, -0.01), (0.130, 0.01)]:
+            b.add_capsule_limb((side, 0.25, z_off), (side, 0.065, z_off), 0.062, 0.056, mat_boots, sectors=14)
+            b.add_ellipsoid(side, 0.048, z_off + 0.055, 0.058, 0.045, 0.115, mat_boots, rings=10, sectors=14)
+            b.add_ellipsoid(side, 0.015, z_off + 0.055, 0.061, 0.016, 0.118, mat_boot_sole, rings=6, sectors=14)
+    else:
+        for side, z_off in [(-0.130, -0.01), (0.130, 0.01)]:
+            b.add_ellipsoid(side, 0.035, z_off + 0.045, 0.048, 0.030, 0.105, mat_skin, rings=8, sectors=12)
 
     # ==========================================================
-    # 4. ARTICULATED ARMS & NITRILE GLOVES
+    # 4. ARTICULATED ARMS (BAJU PENDEK) & GLOVES (BENAR) VS BARE HANDS (SALAH)
     # ==========================================================
-    # Left Arm (relaxed natural bend, left hand pumping/holding hip lever)
+    hand_mat = mat_gloves if is_benar else mat_skin
+
+    # Left Arm
     l_shoulder = (-0.22, 1.24, 0.0)
     l_elbow = (-0.27, 1.00, 0.02)
     l_wrist = (-0.24, 0.80, 0.12)
     b.add_capsule_limb(l_shoulder, l_elbow, 0.062, 0.052, mat_yellow, sectors=14)
-    b.add_capsule_limb(l_elbow, l_wrist, 0.050, 0.044, mat_yellow, sectors=14)
-    # Left Blue Nitrile Glove (cuff + hand)
-    b.add_capsule_limb(l_wrist, (-0.23, 0.73, 0.15), 0.046, 0.042, mat_gloves, sectors=12)
-    b.add_ellipsoid(-0.225, 0.70, 0.165, 0.038, 0.048, 0.032, mat_gloves, rings=8, sectors=12)
+    b.add_capsule_limb(l_elbow, l_wrist, 0.050, 0.044, mat_skin, sectors=14)
+    b.add_capsule_limb(l_wrist, (-0.23, 0.73, 0.15), 0.046, 0.042, hand_mat, sectors=12)
+    b.add_ellipsoid(-0.225, 0.70, 0.165, 0.038, 0.048, 0.032, hand_mat, rings=8, sectors=12)
 
-    # Right Arm (extended naturally forward holding sprayer trigger wand)
+    # Right Arm
     r_shoulder = (0.22, 1.24, 0.0)
     r_elbow = (0.27, 1.01, 0.08)
     r_wrist = (0.25, 0.87, 0.28)
     b.add_capsule_limb(r_shoulder, r_elbow, 0.062, 0.052, mat_yellow, sectors=14)
-    b.add_capsule_limb(r_elbow, r_wrist, 0.050, 0.044, mat_yellow, sectors=14)
-    # Right Blue Nitrile Glove (cuff + hand gripping trigger)
+    b.add_capsule_limb(r_elbow, r_wrist, 0.050, 0.044, mat_skin, sectors=14)
     r_hand = (0.25, 0.85, 0.34)
-    b.add_capsule_limb(r_wrist, r_hand, 0.046, 0.042, mat_gloves, sectors=12)
-    b.add_ellipsoid(r_hand[0], r_hand[1], r_hand[2] + 0.02, 0.040, 0.044, 0.046, mat_gloves, rings=8, sectors=12)
+    b.add_capsule_limb(r_wrist, r_hand, 0.046, 0.042, hand_mat, sectors=12)
+    b.add_ellipsoid(r_hand[0], r_hand[1], r_hand[2] + 0.02, 0.040, 0.044, 0.046, hand_mat, rings=8, sectors=12)
 
     # ==========================================================
     # 5. ERGONOMIC BACKPACK SPRAYER, STRAPS, CURVED HOSE & LANCE
@@ -577,4 +587,5 @@ def generate_petani_model(out_path):
 
 
 if __name__ == "__main__":
-    generate_petani_model("C:/Users/Admin/.gemini/antigravity/scratch/Agrisafe/assets/models/petani_apd.glb")
+    generate_petani_model("C:/Users/Admin/.gemini/antigravity/scratch/Agrisafe/assets/models/petani_apd_benar.glb", mode="benar")
+    generate_petani_model("C:/Users/Admin/.gemini/antigravity/scratch/Agrisafe/assets/models/petani_apd_salah.glb", mode="salah")
