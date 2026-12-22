@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'agrisafe-kids-v3.0.0';
+const CACHE_NAME = 'agrisafe-kids-v3.1.0';
 
 const CORE_ASSETS = [
   './',
