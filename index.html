@@ -3,572 +3,465 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#2e7d32">
-  <meta name="description" content="AgriSafe AR - Aplikasi Edukasi Keselamatan Kerja (K3) dan Teknik Penyemprotan Pestisida Berbasis WebAR Tanpa Instalasi.">
-  <title>AgriSafe AR - Edukasi Keselamatan Kerja &amp; WebAR</title>
+  <title>AgriSafe Kids - Belajar Keselamatan Kerja Pertanian (TK - SD)</title>
 
-  <link rel="icon" type="image/svg+xml" href="assets/images/leaf_logo.svg">
   <link rel="manifest" href="manifest.json">
-
-  <!-- Fonts -->
+  <meta name="theme-color" content="#2e7d32">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <!-- Google Model-Viewer untuk WebAR tanpa instal aplikasi -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="mobile-container">
-
-    <!-- TOP STATUS BAR -->
+    <!-- Top Bar -->
     <header class="app-header">
-      <div class="header-left" onclick="navigateTo('view-home')" style="cursor:pointer;">
-        <img src="assets/images/leaf_logo.svg" alt="AgriSafe Logo" class="brand-logo-img">
+      <div class="header-left">
+        <span class="logo-leaf">🌱</span>
         <div class="header-brand">
-          <h1>AgriSafe AR</h1>
-          <p class="tagline">Belajar &bull; Pahami &bull; Terapkan</p>
+          <h1>AgriSafe Kids</h1>
+          <p class="tagline">Edukasi K3 Pertanian untuk TK &amp; SD</p>
         </div>
       </div>
-      <div class="header-right">
-        <span class="badge-status-pill" id="systemStatusBadge">Online</span>
-      </div>
+      <div class="header-badge" id="onlineStatusBadge">Siap Belajar!</div>
     </header>
 
-    <!-- MAIN VIEWS (SPA) -->
     <main id="appMain">
 
-      <!-- SCREEN 1: BERANDA -->
-      <section id="view-home" class="app-view active" aria-label="Beranda">
-        <!-- Hero Card with Farmer & Crops Graphic -->
-        <div class="hero-banner-art">
-          <div class="hero-svg-wrap">
-            <img src="assets/images/hero_field.svg" alt="Edukasi K3 Pertanian" class="hero-bg-vector">
-          </div>
-          <div class="hero-overlay-content">
-            <div class="hero-top-row">
-              <span class="hero-pill">AgriSafe AR</span>
-              <span class="progress-mini-pill" id="homeProgressPill">Progres: 0%</span>
-            </div>
-            <h2>Edukasi Keselamatan Kerja dan Teknik Penyemprotan Pestisida</h2>
-            <p>Lindungi diri Anda dengan standar APD dan simulasi WebAR interaktif langsung dari browser.</p>
-          </div>
-        </div>
-
-        <!-- 4 Main Navigation Cards matching Mockup -->
-        <h3 class="section-title">Menu Utama</h3>
-        <div class="menu-grid-4">
-          <!-- Card 1: Materi Edukasi -->
-          <div class="feature-card card-green" onclick="navigateTo('view-education')" role="button" tabindex="0">
-            <div class="f-icon-box bg-light-green">
-              <span class="f-emoji">📖</span>
-            </div>
-            <h4>Materi Edukasi</h4>
-            <p>Pestisida &amp; SOP K3</p>
-          </div>
-
-          <!-- Card 2: Simulasi AR -->
-          <div class="feature-card card-blue" onclick="navigateTo('view-ar')" role="button" tabindex="0">
-            <div class="f-icon-box bg-light-blue">
-              <span class="f-emoji">👓</span>
-            </div>
-            <h4>Simulasi AR</h4>
-            <p>Model 3D Petani APD</p>
-          </div>
-
-          <!-- Card 3: Panduan APD -->
-          <div class="feature-card card-teal" onclick="navigateTo('view-apd')" role="button" tabindex="0">
-            <div class="f-icon-box bg-light-teal">
-              <span class="f-emoji">🛡️</span>
-            </div>
-            <h4>Panduan APD</h4>
-            <p>Spesifikasi Wajib K3</p>
-          </div>
-
-          <!-- Card 4: Kuis -->
-          <div class="feature-card card-orange" onclick="navigateTo('view-quiz')" role="button" tabindex="0">
-            <div class="f-icon-box bg-light-orange">
-              <span class="f-emoji">❓</span>
-            </div>
-            <h4>Kuis</h4>
-            <p>Uji Pemahaman Diri</p>
-          </div>
-        </div>
-
-        <!-- Quick Access Feature: Simulasi Arah Angin -->
-        <div class="wind-highlight-card" onclick="navigateTo('view-wind')" role="button" tabindex="0">
-          <div class="wind-hl-left">
-            <span class="wind-hl-icon">💨</span>
-            <div>
-              <h4>Simulasi Arah Angin</h4>
-              <p>Pelajari arah semprotan aman vs bahaya</p>
-            </div>
-          </div>
-          <span class="hl-arrow">➔</span>
-        </div>
-
-        <!-- Safety Notice Card -->
-        <div class="notice-card">
-          <span class="notice-icon">⚠️</span>
-          <div class="notice-body">
-            <strong>Pentingnya K3 Pertanian</strong>
-            <p>Paparan bahan kimia pestisida tanpa APD berisiko menimbulkan keracunan akut dan dampak jangka panjang pada kesehatan organ pernapasan dan kulit.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 2: MATERI EDUKASI -->
-      <section id="view-education" class="app-view" aria-label="Materi Edukasi">
-        <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
-          <h2>Materi Edukasi</h2>
-        </div>
-
-        <!-- Module Selector Tabs -->
-        <div class="materi-tabs" role="tablist">
-          <button class="materi-tab active" onclick="renderMateriModule(0)" id="materi-tab-0">1. Bahaya</button>
-          <button class="materi-tab" onclick="renderMateriModule(1)" id="materi-tab-1">2. Prinsip 5T</button>
-          <button class="materi-tab" onclick="renderMateriModule(2)" id="materi-tab-2">3. Limbah 3K</button>
-        </div>
-
-        <!-- Module Content Card -->
-        <div class="materi-container">
-          <div class="materi-hero-img-box">
-            <img src="assets/images/pesticide_warning.svg" alt="Pestisida dan Keselamatan Kerja" class="materi-vector-img">
-          </div>
-
-          <div class="materi-body-card">
-            <div class="materi-step-pill" id="materiStepPill">Modul 1 dari 3</div>
-            <h3 id="materiTitle">Pestisida dan Keselamatan Kerja</h3>
-            <p id="materiDesc">
-              Pestisida adalah bahan kimia untuk mengendalikan hama dan penyakit tanaman. Pengguna perlu memperhatikan cara penggunaan yang aman guna mencegah bahaya keracunan pada manusia dan hewan ternak.
-            </p>
-
-            <div class="materi-dynamic-content" id="materiDynamicContent">
-              <!-- Content updated dynamically by JS -->
-            </div>
-
-            <div class="materi-actions">
-              <button class="btn btn-primary btn-full" id="btnNextMateri" onclick="nextMateriModule()">
-                Selanjutnya →
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCREEN 3: SIMULASI AR (AUGMENTED REALITY) -->
-      <section id="view-ar" class="app-view" aria-label="Simulasi AR">
-        <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
-          <h2>Simulasi AR</h2>
-          <div class="header-actions-group">
-            <button class="btn-toggle-cam active-state" onclick="toggleLabelsAR()" id="btnLabelsAR" title="Sembunyikan/Tampilkan Petunjuk Label">🏷️</button>
-            <button class="btn-toggle-cam" onclick="resetCameraAR()" title="Reset Posisi 3D">↺</button>
-            <button class="btn-toggle-cam" onclick="toggleCameraAR()" id="btnCamToggle" title="Aktif/Nonaktifkan Kamera">📷</button>
-          </div>
-        </div>
-
-        <!-- WebAR Viewport Container -->
-        <div class="ar-camera-viewport" id="arViewport">
-          <!-- Real-Time Camera Stream Video Background -->
-          <video id="arVideoFeed" playsinline autoplay muted class="ar-video-stream"></video>
-
-          <!-- Virtual Background Fallback if Camera Permission Denied -->
-          <div class="ar-camera-fallback" id="arCameraFallback">
-            <div class="camera-grid-overlay"></div>
-            <div class="ar-reticle"></div>
-          </div>
-
-          <!-- 3D Model-Viewer WebAR Overlay (Manual rotate only by visitor) -->
-          <model-viewer
-            id="petaniModelViewer"
-            src="assets/models/petani_apd.glb"
-            alt="Model 3D Petani APD AgriSafe"
-            ar
-            ar-modes="webxr scene-viewer quick-look"
-            camera-controls
-            camera-orbit="22deg 78deg 2.85m"
-            camera-target="0m 0.78m 0.08m"
-            min-camera-orbit="auto auto 1.4m"
-            max-camera-orbit="auto auto 4.5m"
-            shadow-intensity="1.4"
-            exposure="1.1"
-            touch-action="pan-y">
-
-            <!-- Custom Loading Bar -->
-            <div class="ar-loading-bar" slot="progress-bar">
-              <div class="ar-loading-fill"></div>
-            </div>
-
-            <!-- Mobile WebXR / Scene Viewer Native AR Button -->
-            <button slot="ar-button" class="btn-native-ar-launch">
-              📱 Munculkan di Ruangan (WebXR)
-            </button>
-
-            <!-- Pointer Callout Hotspots (Positioned outward so model stays unobstructed) -->
-            <button class="view-hotspot pointer-right" slot="hotspot-goggles" data-position="0.095 1.525 0.12" data-normal="1 0 0" onclick="showApdDetail('goggles')">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-line"></span>
-              <span class="hotspot-label">Kacamata Goggles</span>
-            </button>
-            <button class="view-hotspot pointer-left" slot="hotspot-masker" data-position="-0.09 1.435 0.14" data-normal="-1 0 0" onclick="showApdDetail('masker')">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-line"></span>
-              <span class="hotspot-label">Respirator Kimia</span>
-            </button>
-            <button class="view-hotspot pointer-left" slot="hotspot-suit" data-position="-0.205 1.12 0.06" data-normal="-1 0 0" onclick="showApdDetail('suit')">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-line"></span>
-              <span class="hotspot-label">Wearpack K3</span>
-            </button>
-            <button class="view-hotspot pointer-right" slot="hotspot-gloves" data-position="0.285 0.85 0.34" data-normal="1 0 0" onclick="showApdDetail('gloves')">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-line"></span>
-              <span class="hotspot-label">Sarung Tangan</span>
-            </button>
-            <button class="view-hotspot pointer-left" slot="hotspot-boots" data-position="-0.19 0.14 0.04" data-normal="-1 0 0" onclick="showApdDetail('boots')">
-              <span class="hotspot-dot"></span>
-              <span class="hotspot-line"></span>
-              <span class="hotspot-label">Sepatu Boot</span>
-            </button>
-          </model-viewer>
-
-          <!-- AR Shutter Button as in Mockup -->
-          <div class="ar-camera-controls">
-            <button class="btn-ar-capture-shutter" onclick="captureARSnapshot()" title="Ambil Foto AR">
-              <span class="shutter-inner"></span>
-            </button>
-          </div>
-        </div>
-
-        <!-- AR Description Banner -->
-        <div class="ar-info-card">
-          <p>
-            <strong>Fitur Simulasi AR:</strong> Geser layar untuk memutar model 3D secara bebas, cubit untuk memperbesar, atau ketuk nama panah penunjuk APD untuk melihat detailnya.
-          </p>
-        </div>
-
-        <!-- Quick AR Hotspot Details Drawer -->
-        <div class="ar-apd-panel" id="arApdPanel">
-          <div class="panel-header">
-            <h4 id="arPanelTitle">Detail Komponen APD</h4>
-            <button class="btn-close-panel" onclick="closeApdDetail()" aria-label="Tutup">✕</button>
-          </div>
-          <p id="arPanelDesc">Klik titik pada model 3D untuk melihat penjelasan APD terkait.</p>
-        </div>
-      </section>
-
-      <!-- SCREEN 4: SIMULASI ARAH ANGIN -->
-      <section id="view-wind" class="app-view" aria-label="Simulasi Arah Angin">
-        <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
-          <h2>Arah Angin</h2>
-          <button class="btn-icon-refresh" onclick="cycleWindDirection()" title="Ubah Arah">🔄</button>
-        </div>
-
-        <!-- Direction Banner -->
-        <div class="wind-status-banner">
-          <h3 id="windDirectionHeader">Arah Angin: Dari Kanan ke Kiri</h3>
-          <span class="wind-speed-sub" id="windSpeedLabel">Kecepatan Angin: 8 km/jam (Ideal)</span>
-        </div>
-
-        <!-- Wind Simulator Canvas -->
-        <div class="wind-canvas-wrapper">
-          <canvas id="windCanvas" width="380" height="250"></canvas>
-          <div class="wind-floating-indicator" id="windFloatingIndicator">
-            <span id="windSafetyBadge" class="badge-safe">KONDISI AMAN</span>
-          </div>
-        </div>
-
-        <!-- Warning Alert Box matching Mockup -->
-        <div class="wind-warning-box" id="windWarningBox">
-          <div class="warn-icon-circle">!</div>
-          <p id="windWarningMessage">
-            Perhatikan arah angin untuk menghindari penyebaran pestisida ke arah tubuh.
-          </p>
-        </div>
-
-        <!-- Direction Selectors -->
-        <div class="wind-button-group">
-          <button class="btn btn-outline-chip active" id="btnWindR2L" onclick="setWindDirection('right-to-left')">
-            Dari Kanan ke Kiri
-          </button>
-          <button class="btn btn-outline-chip" id="btnWindL2R" onclick="setWindDirection('left-to-right')">
-            Dari Kiri ke Kanan
-          </button>
-          <button class="btn btn-outline-chip btn-chip-danger" id="btnWindOppose" onclick="setWindDirection('opposing')">
-            Melawan Angin (Bahaya)
+      <!-- VIEW 1: BERANDA -->
+      <section id="view-home" class="app-view active">
+        <div class="hero-banner">
+          <span class="hero-tag">👋 Halo Adik-Adik TK &amp; SD!</span>
+          <h2>Ayo Belajar Jaga Diri di Kebun &amp; Sawah!</h2>
+          <p>Kenali cara pakai pelindung Pak Tani, bahaya pestisida, dan cara menolong jika terkena.</p>
+          <button class="btn btn-hero" onclick="navigateTo('view-apd-game')">
+            🎮 Main Game Pasang APD Pak Tani
           </button>
         </div>
 
-        <!-- Detailed Explanation Card -->
-        <div class="card-materi mt-3">
-          <h4>Prinsip Keamanan Arah Angin</h4>
-          <p id="windDetailText">
-            Saat menyemprot dengan arah angin dari kanan ke kiri, posisi operator harus berada di sisi yang tidak terpapar langsung oleh hembusan uap pestisida. Hindari menyemprot saat angin berkecepatan di atas 15 km/jam.
-          </p>
+        <h3 class="section-title">Pilih Petualangan Belajarmu</h3>
+        <div class="menu-grid">
+          <div class="menu-card" onclick="navigateTo('view-education')">
+            <div class="menu-icon bg-green">📖</div>
+            <h4>Kenal Pestisida</h4>
+            <p>Kegunaan &amp; aturan aman</p>
+          </div>
+          <div class="menu-card" onclick="navigateTo('view-apd-game')">
+            <div class="menu-icon bg-orange">🧑‍🌾</div>
+            <h4>APD Pak Tani</h4>
+            <p>Game 2D pasang pelindung</p>
+          </div>
+          <div class="menu-card" onclick="navigateTo('view-wind')">
+            <div class="menu-icon bg-teal">💨</div>
+            <h4>Arah Angin</h4>
+            <p>Simulasi semprot aman</p>
+          </div>
+          <div class="menu-card" onclick="navigateTo('view-firstaid')">
+            <div class="menu-icon bg-red">🚑</div>
+            <h4>Pertolongan P3K</h4>
+            <p>Jika terkena pestisida</p>
+          </div>
+          <div class="menu-card" onclick="navigateTo('view-quiz')">
+            <div class="menu-icon bg-purple">🎯</div>
+            <h4>Kuis Pintar</h4>
+            <p>Jawab &amp; raih bintang!</p>
+          </div>
+          <div class="menu-card" onclick="navigateTo('view-profile')">
+            <div class="menu-icon bg-blue">⭐</div>
+            <h4>Profil &amp; Bintang</h4>
+            <p>Lihat prestasimu</p>
+          </div>
+        </div>
+
+        <div class="info-alert-card">
+          <div class="alert-icon">⚠️</div>
+          <div class="alert-text">
+            <strong>Pesan Penting untuk Adik-Adik:</strong>
+            <p>Botol pestisida bukan mainan! Jangan pernah menyentuh, membuka, atau meminum cairan di kebun tanpa orang tua.</p>
+          </div>
         </div>
       </section>
 
-      <!-- SCREEN 5: PANDUAN APD -->
-      <section id="view-apd" class="app-view" aria-label="Panduan APD">
+      <!-- VIEW 2: KENAL PESTISIDA (PENGGUNAAN UMUM) -->
+      <section id="view-education" class="app-view">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
-          <h2>Panduan APD</h2>
+          <button class="btn-back" onclick="navigateTo('view-home')">←</button>
+          <h2>Mengenal Pestisida</h2>
         </div>
 
-        <div class="apd-interactive-container">
-          <!-- Left: Farmer Illustration -->
-          <div class="apd-visual-col">
-            <img src="assets/images/apd_farmer.svg" alt="Petani dengan APD Lengkap" class="apd-farmer-graphic">
-          </div>
+        <div class="card-materi">
+          <div class="materi-badge">1. Apa Itu Pestisida?</div>
+          <h3>Obat Pelindung Tanaman</h3>
+          <p>Pestisida adalah cairan khusus yang dipakai Pak Tani untuk mengusir hama (seperti ulat, belalang, dan tikus) agar tanaman padi dan sayur tumbuh sehat.</p>
+          <p class="mt-8"><strong>Tapi ingat!</strong> Karena bisa membunuh hama, cairan ini juga berbahaya jika mengenai tubuh manusia.</p>
+        </div>
 
-          <!-- Right: Interactive APD Callouts list matching Mockup -->
-          <div class="apd-callouts-col">
-            <!-- 1. Masker / Respirator -->
-            <div class="apd-badge-card active" onclick="selectApdGuide('masker')" id="apd-card-masker">
-              <div class="apd-badge-icon">😷</div>
-              <div class="apd-badge-content">
-                <h4>Masker / Respirator</h4>
-                <p>Mencegah inhalasi uap kimia beracun ke paru-paru.</p>
-              </div>
+        <div class="card-materi">
+          <div class="materi-badge">2. Penggunaan Umum yang Benar</div>
+          <h3>Kapan &amp; Bagaimana Pak Tani Menyemprot?</h3>
+          <ul class="styled-list">
+            <li>⏰ <strong>Waktu Tepat:</strong> Pagi hari (06.00–09.00) atau sore hari (15.00–17.00) saat matahari tidak terlalu terik.</li>
+            <li>📏 <strong>Takaran Pas:</strong> Mengikuti aturan di botol, tidak boleh berlebihan.</li>
+            <li>🌬️ <strong>Lihat Angin:</strong> Menyemprot searah angin agar kabut tidak mengenai wajah.</li>
+            <li>🚫 <strong>Jauhkan dari Anak:</strong> Anak-anak harus bermain di tempat aman saat penyemprotan berlangsung.</li>
+          </ul>
+        </div>
+
+        <div class="card-materi">
+          <div class="materi-badge">3. Kenali Tanda Bahaya di Botol</div>
+          <h3>Jika Lihat Gambar Ini, Jangan Sentuh!</h3>
+          <div class="symbol-grid">
+            <div class="symbol-item red">
+              <span class="sym-icon">☠️</span>
+              <span class="sym-label">Sangat Beracun</span>
             </div>
-
-            <!-- 2. Kacamata Pelindung -->
-            <div class="apd-badge-card" onclick="selectApdGuide('goggles')" id="apd-card-goggles">
-              <div class="apd-badge-icon">🥽</div>
-              <div class="apd-badge-content">
-                <h4>Kacamata Pelindung</h4>
-                <p>Melindungi selaput mata dari percikan cairan pekat.</p>
-              </div>
+            <div class="symbol-item yellow">
+              <span class="sym-icon">⚠️</span>
+              <span class="sym-label">Hati-Hati</span>
             </div>
-
-            <!-- 3. Sarung Tangan -->
-            <div class="apd-badge-card" onclick="selectApdGuide('gloves')" id="apd-card-gloves">
-              <div class="apd-badge-icon">🧤</div>
-              <div class="apd-badge-content">
-                <h4>Sarung Tangan</h4>
-                <p>Bahan nitril/karet kedap air saat mencampur obat.</p>
-              </div>
-            </div>
-
-            <!-- 4. Pakaian Pelindung -->
-            <div class="apd-badge-card" onclick="selectApdGuide('suit')" id="apd-card-suit">
-              <div class="apd-badge-icon">🦺</div>
-              <div class="apd-badge-content">
-                <h4>Pakaian Pelindung</h4>
-                <p>Wearpack lengan panjang menutupi seluruh tubuh.</p>
-              </div>
-            </div>
-
-            <!-- 5. Sepatu Boot -->
-            <div class="apd-badge-card" onclick="selectApdGuide('boots')" id="apd-card-boots">
-              <div class="apd-badge-icon">🥾</div>
-              <div class="apd-badge-content">
-                <h4>Sepatu Boot</h4>
-                <p>Karet tebal melindungi kaki dari tumpahan cairan.</p>
-              </div>
+            <div class="symbol-item blue">
+              <span class="sym-icon">🔥</span>
+              <span class="sym-label">Mudah Terbakar</span>
             </div>
           </div>
         </div>
 
-        <!-- Interactive Spec Detail Box -->
-        <div class="apd-spec-box" id="apdSpecBox">
-          <div class="spec-header-row">
-            <span class="spec-badge" id="apdSpecStandard">Standar: NIOSH N95 / Filter Organik</span>
-          </div>
-          <h4 id="apdSpecTitle">Masker / Respirator Kimia</h4>
-          <p id="apdSpecDesc">Menyaring partikel aerosol dan uap beracun pestisida. Hindari masker kain tipis 1 lapis karena tidak mampu menahan uap kimia.</p>
+        <div class="card-materi">
+          <div class="materi-badge">4. Setelah Selesai Menyemprot</div>
+          <h3>Kebiasaan Bersih Pak Tani</h3>
+          <ol class="styled-ol">
+            <li>Cuci tangan dan kaki dengan sabun di air mengalir.</li>
+            <li>Ganti baju kerja dan mandi sampai bersih.</li>
+            <li>Simpan botol pestisida di lemari terkunci yang tinggi.</li>
+          </ol>
         </div>
 
-        <!-- Next Action Button -->
-        <button class="btn btn-primary btn-full mt-3" onclick="navigateTo('view-quiz')">
-          Lanjut ke Kuis →
+        <button class="btn btn-full btn-primary" onclick="navigateTo('view-apd-game')">
+          Ayo Pakaikan APD Pak Tani! →
         </button>
       </section>
 
-      <!-- SCREEN 6: KUIS -->
-      <section id="view-quiz" class="app-view" aria-label="Kuis">
+      <!-- VIEW 3: GAME & SIMULASI 2D APD PAK TANI -->
+      <section id="view-apd-game" class="app-view">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
-          <h2>Kuis</h2>
+          <button class="btn-back" onclick="navigateTo('view-home')">←</button>
+          <h2>APD Pak Tani (2D Interaktif)</h2>
         </div>
 
-        <div class="quiz-card-box">
-          <div class="quiz-progress-track">
+        <div class="ar-guide-box">
+          <p><strong>🎮 Ayo Bantu Pak Tani!</strong> Klik tombol APD di bawah untuk memasangkannya ke Pak Tani, lalu lihat fungsinya:</p>
+        </div>
+
+        <!-- Karakter 2D SVG Pak Tani -->
+        <div class="farmer-stage">
+          <svg id="farmerSvg" viewBox="0 0 260 320" class="farmer-svg" xmlns="http://www.w3.org/2000/svg">
+            <!-- Langit & Rumput -->
+            <rect width="260" height="250" fill="#e3f2fd" rx="16"/>
+            <rect y="250" width="260" height="70" fill="#81c784"/>
+            <circle cx="220" cy="42" r="22" fill="#fdd835"/>
+
+            <!-- Badan Dasar (Kaos biasa sebelum pakai APD baju panjang) -->
+            <rect x="95" y="125" width="70" height="80" rx="12" fill="#e0e0e0"/>
+            <!-- Celana Dasar -->
+            <rect x="100" y="200" width="26" height="65" rx="6" fill="#90a4ae"/>
+            <rect x="134" y="200" width="26" height="65" rx="6" fill="#90a4ae"/>
+
+            <!-- Lengan Dasar -->
+            <rect x="70" y="130" width="22" height="60" rx="10" fill="#ffcc80"/>
+            <rect x="168" y="130" width="22" height="60" rx="10" fill="#ffcc80"/>
+
+            <!-- Kepala & Wajah -->
+            <rect x="120" y="105" width="20" height="22" fill="#ffcc80"/>
+            <circle cx="130" cy="82" r="30" fill="#ffcc80"/>
+            <!-- Mata -->
+            <circle cx="119" cy="78" r="3.5" fill="#37474f"/>
+            <circle cx="141" cy="78" r="3.5" fill="#37474f"/>
+            <!-- Senyum -->
+            <path d="M 120 92 Q 130 100 140 92" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+            <!-- Kaki Telanjang/Sandal sebelum Boots -->
+            <ellipse cx="113" cy="272" rx="14" ry="8" fill="#ffcc80"/>
+            <ellipse cx="147" cy="272" rx="14" ry="8" fill="#ffcc80"/>
+
+            <!-- LAYER APD 1: Baju Lengan Panjang & Celana Panjang -->
+            <g id="apd-clothes" class="apd-layer hidden">
+              <rect x="93" y="123" width="74" height="82" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
+              <rect x="68" y="128" width="25" height="60" rx="10" fill="#2e7d32"/>
+              <rect x="167" y="128" width="25" height="60" rx="10" fill="#2e7d32"/>
+              <rect x="98" y="198" width="28" height="68" rx="6" fill="#5d4037"/>
+              <rect x="134" y="198" width="28" height="68" rx="6" fill="#5d4037"/>
+            </g>
+
+            <!-- LAYER APD 2: Topi Hijau -->
+            <g id="apd-hat" class="apd-layer hidden">
+              <path d="M 98 68 Q 130 34 162 68 Z" fill="#2e7d32"/>
+              <rect x="94" y="64" width="78" height="9" rx="4" fill="#1b5e20"/>
+            </g>
+
+            <!-- LAYER APD 3: Kacamata Pelindung -->
+            <g id="apd-goggles" class="apd-layer hidden">
+              <rect x="106" y="70" width="21" height="15" rx="4" fill="rgba(129,212,250,0.65)" stroke="#0277bd" stroke-width="2"/>
+              <rect x="133" y="70" width="21" height="15" rx="4" fill="rgba(129,212,250,0.65)" stroke="#0277bd" stroke-width="2"/>
+              <line x1="127" y1="77" x2="133" y2="77" stroke="#0277bd" stroke-width="2"/>
+            </g>
+
+            <!-- LAYER APD 4: Masker -->
+            <g id="apd-mask" class="apd-layer hidden">
+              <rect x="112" y="85" width="36" height="22" rx="8" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
+              <line x1="100" y1="88" x2="112" y2="92" stroke="#90a4ae" stroke-width="1.5"/>
+              <line x1="160" y1="88" x2="148" y2="92" stroke="#90a4ae" stroke-width="1.5"/>
+            </g>
+
+            <!-- LAYER APD 5: Sarung Tangan -->
+            <g id="apd-gloves" class="apd-layer hidden">
+              <circle cx="80" cy="192" r="12" fill="#263238"/>
+              <circle cx="180" cy="192" r="12" fill="#263238"/>
+            </g>
+
+            <!-- LAYER APD 6: Sepatu Boots Karet -->
+            <g id="apd-boots" class="apd-layer hidden">
+              <path d="M 98 258 L 126 258 L 126 280 L 92 280 Q 92 268 98 258 Z" fill="#212121"/>
+              <path d="M 134 258 L 162 258 L 168 280 L 134 280 Z" fill="#212121"/>
+            </g>
+          </svg>
+
+          <div class="apd-progress-pill" id="apdProgressPill">
+            APD Terpasang: <strong id="apdCountText">0 / 6</strong>
+          </div>
+        </div>
+
+        <!-- Tombol Pasang APD -->
+        <div class="apd-buttons-grid">
+          <button class="btn-apd-toggle" data-part="hat" onclick="toggleApdPart('hat', this)">🧢 Topi</button>
+          <button class="btn-apd-toggle" data-part="goggles" onclick="toggleApdPart('goggles', this)">🥽 Kacamata</button>
+          <button class="btn-apd-toggle" data-part="mask" onclick="toggleApdPart('mask', this)">😷 Masker</button>
+          <button class="btn-apd-toggle" data-part="clothes" onclick="toggleApdPart('clothes', this)">👕 Baju &amp; Celana Panjang</button>
+          <button class="btn-apd-toggle" data-part="gloves" onclick="toggleApdPart('gloves', this)">🧤 Sarung Tangan</button>
+          <button class="btn-apd-toggle" data-part="boots" onclick="toggleApdPart('boots', this)">🥾 Sepatu Boots</button>
+        </div>
+
+        <!-- Kotak Penjelasan APD yang Diklik -->
+        <div class="card-materi" id="apdInfoBox">
+          <h4 id="apdInfoTitle">💡 Klik salah satu tombol APD di atas!</h4>
+          <p id="apdInfoDesc">Bantu Pak Tani memakai 6 perlengkapan pelindung sederhana agar aman saat bekerja di kebun.</p>
+        </div>
+
+        <button class="btn btn-outline btn-full" onclick="resetApdGame()">
+          🔄 Lepas Semua &amp; Ulangi
+        </button>
+      </section>
+
+      <!-- VIEW 4: SIMULASI ARAH ANGIN -->
+      <section id="view-wind" class="app-view">
+        <div class="view-header">
+          <button class="btn-back" onclick="navigateTo('view-home')">←</button>
+          <h2>Simulasi Arah Angin</h2>
+        </div>
+
+        <div class="wind-info-banner">
+          <p><strong>💨 Ingat ya!</strong> Pak Tani harus <strong>membelakangi angin</strong> supaya kabut semprotan tidak terbang ke wajah.</p>
+        </div>
+
+        <div class="wind-simulator-box">
+          <canvas id="windCanvas" width="360" height="240"></canvas>
+          <div class="wind-indicator">
+            <span id="windStatusText">Angin dari Belakang (Aman)</span>
+            <span id="windSafetyBadge" class="badge-safe">AMAN</span>
+          </div>
+        </div>
+
+        <div class="wind-action-bar">
+          <button class="btn btn-sm btn-action active" onclick="setWindDirection('left-to-right', this)">🌬️ Dari Belakang</button>
+          <button class="btn btn-sm btn-action" onclick="setWindDirection('right-to-left', this)">⚠️ Dari Depan</button>
+          <button class="btn btn-sm btn-action" onclick="setWindDirection('opposing', this)">🌪️ Angin Kencang</button>
+        </div>
+
+        <div class="card-materi">
+          <h4>Penjelasan:</h4>
+          <p id="windAnalysisText">Angin bertiup dari belakang Pak Tani, sehingga kabut pestisida menjauh ke depan dan tidak mengenai tubuh.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 5: PERTOLONGAN PERTAMA (P3K SAAT TERKENA) -->
+      <section id="view-firstaid" class="app-view">
+        <div class="view-header">
+          <button class="btn-back" onclick="navigateTo('view-home')">←</button>
+          <h2>Pertolongan Pertama (P3K)</h2>
+        </div>
+
+        <div class="info-alert-card" style="margin-bottom: 14px; margin-top: 0;">
+          <div class="alert-icon">🆘</div>
+          <div class="alert-text">
+            <strong>Jika Ada yang Terkena Pestisida:</strong>
+            <p>Tetap tenang, segera panggil orang dewasa, dan lakukan langkah cepat di bawah ini!</p>
+          </div>
+        </div>
+
+        <div class="apd-list">
+          <div class="apd-item-card">
+            <div class="apd-avatar">💧</div>
+            <div class="apd-detail">
+              <h4>1. Jika Terkena Kulit</h4>
+              <p>Segera lepas baju yang terkena, lalu cuci kulit dengan <strong>air mengalir dan sabun</strong> sampai bersih.</p>
+            </div>
+          </div>
+
+          <div class="apd-item-card">
+            <div class="apd-avatar">👁️</div>
+            <div class="apd-detail">
+              <h4>2. Jika Terkena Mata</h4>
+              <p>Bilas mata dengan <strong>air bersih mengalir selama 15 menit</strong>. Ingat: <strong>jangan dikucek!</strong></p>
+            </div>
+          </div>
+
+          <div class="apd-item-card">
+            <div class="apd-avatar">🌬️</div>
+            <div class="apd-detail">
+              <h4>3. Jika Terhirup</h4>
+              <p>Bawa ke tempat terbuka yang sejuk dan banyak udara segar, lalu kendurkan kerah baju.</p>
+            </div>
+          </div>
+
+          <div class="apd-item-card">
+            <div class="apd-avatar">🏥</div>
+            <div class="apd-detail">
+              <h4>4. Jika Tertelan (Darurat!)</h4>
+              <p><strong>JANGAN dipaksa muntah!</strong> Segera bawa ke Dokter atau Puskesmas terdekat dan bawa botol pestisidanya.</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-full btn-primary" onclick="navigateTo('view-quiz')">
+          Uji Kepintaranmu di Kuis! →
+        </button>
+      </section>
+
+      <!-- VIEW 6: KUIS PINTAR -->
+      <section id="view-quiz" class="app-view">
+        <div class="view-header">
+          <button class="btn-back" onclick="navigateTo('view-home')">←</button>
+          <h2>Kuis Pintar AgriSafe</h2>
+        </div>
+
+        <div class="quiz-container">
+          <div class="quiz-progress-bar">
             <div class="quiz-progress-fill" id="quizProgressBar"></div>
           </div>
-          <div class="quiz-progress-meta">
-            <span class="quiz-topic-label">Evaluasi Pemahaman K3</span>
-            <span class="quiz-step-tag" id="quizCounterLabel">1/5</span>
+          <div class="quiz-step-info">
+            <span id="quizStepLabel">Soal 1 dari 6</span>
+            <span>⭐ Ayo Semangat!</span>
           </div>
 
-          <h3 class="quiz-question-title" id="quizQuestion">
-            Apa yang harus dilakukan saat menyemprot pestisida?
-          </h3>
-
-          <div class="quiz-radio-options" id="quizRadioList">
-            <!-- Rendered by JS -->
+          <div class="quiz-question-box">
+            <h3 id="quizQuestionText">Memuat soal...</h3>
           </div>
 
-          <div class="quiz-feedback-box" id="quizFeedbackBox" style="display: none;"></div>
+          <div class="quiz-options-list" id="quizOptionsList"></div>
 
-          <button class="btn btn-primary btn-full mt-4" id="btnQuizAnswer" onclick="handleQuizButtonClick()">
-            Jawab
+          <button class="btn btn-full btn-primary" id="btnNextQuiz" onclick="submitAnswer()" disabled>
+            Lanjut
           </button>
         </div>
       </section>
 
-      <!-- SCREEN 7: HASIL EVALUASI -->
-      <section id="view-evaluation" class="app-view" aria-label="Hasil Evaluasi">
-        <div class="eval-result-card">
-          <div class="eval-trophy-wrap">
-            <img src="assets/images/trophy.svg" alt="Trophy" class="eval-trophy-img">
+      <!-- VIEW 7: HASIL EVALUASI -->
+      <section id="view-evaluation" class="app-view">
+        <div class="eval-box">
+          <div class="trophy-icon" id="evalIcon">🏆</div>
+          <h2>Hasil Kuis Kamu</h2>
+          <div class="score-circle">
+            <span class="score-val" id="evalScore">100</span>
+            <span class="score-max">/ 100</span>
           </div>
+          <div id="evalStars" class="eval-stars">⭐⭐⭐</div>
+          <h3 id="evalTitle">Hebat Sekali!</h3>
+          <p id="evalDesc">Kamu sudah pintar menjaga keselamatan diri di kebun!</p>
 
-          <h2 class="eval-main-title">Hasil Kuis</h2>
-          <div class="score-display">
-            <span class="score-label">Skor Anda</span>
-            <span class="score-number" id="evalScoreDisplay">80 / 100</span>
-          </div>
-
-          <div class="eval-badge-message" id="evalBadgeMessage">
-            Bagus! Pemahaman Anda sudah baik.
-          </div>
-
-          <div class="eval-stats-row">
-            <div class="eval-stat-pill pill-ok">
-              <span>Benar</span>
-              <strong id="evalCorrectCount">4</strong>
+          <div class="eval-stats">
+            <div class="stat-col">
+              <span class="stat-num text-green" id="evalCorrectCount">6</span>
+              <span class="stat-lbl">Benar</span>
             </div>
-            <div class="eval-stat-pill pill-err">
-              <span>Salah</span>
-              <strong id="evalWrongCount">1</strong>
+            <div class="stat-col">
+              <span class="stat-num text-red" id="evalWrongCount">0</span>
+              <span class="stat-lbl">Salah</span>
             </div>
           </div>
 
-          <p class="eval-subtext" id="evalSubtext">
-            Anda telah menyelesaikan evaluasi materi K3 pestisida. Terapkan selalu prosedur keselamatan di lahan sawah.
-          </p>
-
-          <button class="btn btn-primary btn-full mt-4" onclick="navigateTo('view-home')">
-            Kembali ke Menu
-          </button>
-
-          <button class="btn btn-outline btn-full mt-2" onclick="restartQuiz()">
-            🔄 Ulangi Kuis
-          </button>
+          <div class="eval-buttons">
+            <button class="btn btn-primary btn-full" onclick="restartQuiz()">🔄 Main Kuis Lagi</button>
+            <button class="btn btn-outline btn-full" onclick="navigateTo('view-profile')">Lihat Bintang di Profil</button>
+          </div>
         </div>
       </section>
 
-      <!-- SCREEN 8: PROFIL -->
-      <section id="view-profile" class="app-view" aria-label="Profil">
+      <!-- VIEW 8: PROFIL -->
+      <section id="view-profile" class="app-view">
         <div class="view-header">
-          <button class="btn-circle-back" onclick="navigateTo('view-home')" aria-label="Kembali ke Beranda">←</button>
-          <h2>Profil</h2>
+          <button class="btn-back" onclick="navigateTo('view-home')">←</button>
+          <h2>Profil &amp; Bintangku</h2>
         </div>
 
-        <!-- Profile Avatar & Info matching Mockup -->
-        <div class="profile-header-card">
-          <div class="profile-avatar-circle">
-            <img src="assets/images/leaf_logo.svg" alt="Avatar User" class="profile-avatar-img">
+        <div class="profile-card">
+          <div class="profile-avatar">🧒</div>
+          <div class="profile-info">
+            <h3 id="profileName">Sahabat Tani Cilik</h3>
+            <p id="profileRole">Siswa TK / SD</p>
           </div>
-          <h3 id="profileNameDisplay">Gilang Hanif Yuananta</h3>
-          <p id="profileEmailDisplay">gilang@gmail.com</p>
+          <button class="btn-edit-profile" onclick="editProfile()">✏️</button>
+        </div>
 
-          <div class="profile-summary-stats">
-            <div class="p-stat-box">
-              <span class="p-stat-val" id="statMateriCount">0/3</span>
-              <span class="p-stat-lbl">Materi</span>
-            </div>
-            <div class="p-stat-box">
-              <span class="p-stat-val" id="statHighScore">-</span>
-              <span class="p-stat-lbl">Skor Terbaik</span>
-            </div>
-            <div class="p-stat-box">
-              <span class="p-stat-val" id="statScanCount">1</span>
-              <span class="p-stat-lbl">Scan AR</span>
-            </div>
+        <h3 class="section-title">Pencapaian Belajarku</h3>
+        <div class="stats-card-row">
+          <div class="stat-card">
+            <span class="stat-card-title">Nilai Kuis Tertinggi</span>
+            <span class="stat-card-value text-green" id="profileHighScore">Belum ada</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card-title">Game APD Pak Tani</span>
+            <span class="stat-card-value text-blue" id="profileApdStatus">Belum Lengkap</span>
           </div>
         </div>
 
-        <!-- Profile Menu List matching Mockup -->
-        <div class="profile-menu-list">
-          <!-- Item 1: Riwayat Scan -->
-          <div class="profile-list-item" onclick="openProfileHistory('scan')">
-            <div class="item-left">
-              <span class="item-icon">📷</span>
-              <span>Riwayat Scan</span>
-            </div>
-            <span class="item-arrow">›</span>
+        <h3 class="section-title">Tentang Aplikasi</h3>
+        <div class="info-list">
+          <div class="info-item">
+            <span>Target Pengguna</span>
+            <strong>Anak TK &amp; SD</strong>
           </div>
-
-          <!-- Item 2: Riwayat Kuis -->
-          <div class="profile-list-item" onclick="openProfileHistory('quiz')">
-            <div class="item-left">
-              <span class="item-icon">📝</span>
-              <span>Riwayat Kuis</span>
-            </div>
-            <span class="item-arrow">›</span>
+          <div class="info-item">
+            <span>Versi</span>
+            <strong>v2.0 (AgriSafe Kids)</strong>
           </div>
-
-          <!-- Item 3: Pengaturan -->
-          <div class="profile-list-item" onclick="openProfileSettings()">
-            <div class="item-left">
-              <span class="item-icon">⚙️</span>
-              <span>Pengaturan</span>
-            </div>
-            <span class="item-arrow">›</span>
-          </div>
-
-          <!-- Item 4: Tentang Aplikasi -->
-          <div class="profile-list-item" onclick="openAboutApp()">
-            <div class="item-left">
-              <span class="item-icon">ℹ️</span>
-              <span>Tentang Aplikasi</span>
-            </div>
-            <span class="item-arrow">›</span>
+          <div class="info-item">
+            <span>GitHub</span>
+            <a href="https://github.com/AraBintang/Agrisafe" target="_blank" style="color: #2e7d32;">AraBintang/Agrisafe</a>
           </div>
         </div>
       </section>
 
     </main>
 
-    <!-- GLOBAL MODAL SHEET (Digunakan di Profil & Simulasi AR) -->
-    <div class="modal-overlay" id="profileModal" style="display: none;" onclick="if(event.target === this) closeProfileModal()">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 id="modalTitle">Informasi</h4>
-          <button class="modal-close-btn" onclick="closeProfileModal()" aria-label="Tutup">✕</button>
-        </div>
-        <div class="modal-body" id="modalBody">
-          <!-- Injected by JS -->
-        </div>
-      </div>
-    </div>
-
-    <!-- TOAST NOTIFICATION CONTAINER -->
-    <div class="toast-container" id="toastContainer"></div>
-
-    <!-- BOTTOM NAVIGATION BAR matching Mockup: Beranda, Scan, Katalog, Profil -->
-    <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav">
       <button class="nav-item active" onclick="navigateTo('view-home')" id="nav-btn-home">
         <span class="nav-icon">🏠</span>
         <span class="nav-label">Beranda</span>
       </button>
-      <button class="nav-item" onclick="navigateTo('view-ar')" id="nav-btn-scan">
-        <span class="nav-icon">📷</span>
-        <span class="nav-label">Scan</span>
-      </button>
-      <button class="nav-item" onclick="navigateTo('view-apd')" id="nav-btn-katalog">
+      <button class="nav-item" onclick="navigateTo('view-education')" id="nav-btn-education">
         <span class="nav-icon">📖</span>
-        <span class="nav-label">Katalog</span>
+        <span class="nav-label">Materi</span>
+      </button>
+      <button class="nav-item" onclick="navigateTo('view-apd-game')" id="nav-btn-apd">
+        <span class="nav-icon">🧑‍🌾</span>
+        <span class="nav-label">APD 2D</span>
+      </button>
+      <button class="nav-item" onclick="navigateTo('view-firstaid')" id="nav-btn-firstaid">
+        <span class="nav-icon">🚑</span>
+        <span class="nav-label">P3K</span>
       </button>
       <button class="nav-item" onclick="navigateTo('view-profile')" id="nav-btn-profile">
-        <span class="nav-icon">👤</span>
+        <span class="nav-icon">⭐</span>
         <span class="nav-label">Profil</span>
       </button>
     </nav>
