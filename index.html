@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- MediaPipe Face Detection untuk Filter Kamera ala IG -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+  <!-- Google Model-Viewer untuk WebAR 3D di Kamera HP -->
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 </head>
 <body>
   <div class="mobile-container">
@@ -143,51 +143,49 @@
         </button>
       </section>
 
-      <!-- VIEW 3: FILTER KAMERA AR ALA IG (APD PAK TANI) -->
+      <!-- VIEW 3: SIMULASI AR 3D PAK TANI -->
       <section id="view-apd-game" class="app-view">
         <div class="view-header">
           <button class="btn-back" onclick="navigateTo('view-home')">←</button>
-          <h2>Filter Kamera APD Pak Tani</h2>
+          <h2>Simulasi AR 3D Pak Tani</h2>
         </div>
 
         <div class="ar-guide-box">
-          <p><strong>📷 Filter Wajah AR:</strong> Nyalakan kamera, arahkan ke wajahmu, lalu klik <strong>Topi, Kacamata, atau Masker</strong> untuk mencobanya langsung seperti filter IG!</p>
+          <p><strong>📷 WebAR 3D:</strong> Putar model 3D Pak Tani di bawah, atau tekan tombol <strong>"Lihat di Kamera AR (HP)"</strong> untuk memunculkan Pak Tani di dunia nyata lewat kamera!</p>
         </div>
 
-        <!-- Stage Kamera Filter AR -->
-        <div class="ar-camera-stage">
-          <video id="arVideo" playsinline autoplay muted style="display: none;"></video>
-          <canvas id="arCanvas" width="360" height="420"></canvas>
-
-          <div id="arCameraPlaceholder" class="ar-placeholder">
-            <span class="ar-cam-icon">📷</span>
-            <p>Kamera belum aktif</p>
-            <button class="btn btn-hero" onclick="startArCamera()">
-              Nyalakan Kamera Filter
+        <!-- Model Viewer 3D WebAR -->
+        <div class="model-viewer-wrap" style="width:100%; height:340px; background:radial-gradient(circle, #e8f5e9 0%, #c8e6c9 100%); border-radius:20px; overflow:hidden; position:relative; border:2px solid #81c784; margin-bottom:12px;">
+          <model-viewer
+            id="arViewer"
+            src="assets/models/petani_apd.glb"
+            alt="Model 3D Pak Tani dengan APD Sederhana"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            camera-controls
+            auto-rotate
+            shadow-intensity="1"
+            exposure="1.1"
+            style="width:100%; height:100%;">
+            <button slot="ar-button" style="position:absolute; bottom:14px; left:50%; transform:translateX(-50%); background:#1b5e20; color:#fff; border:none; border-radius:30px; padding:10px 20px; font-size:13px; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,0.25); cursor:pointer; white-space:nowrap;">
+              📷 Lihat di Kamera AR (HP)
             </button>
-          </div>
+          </model-viewer>
         </div>
 
-        <!-- Kontrol Kamera -->
-        <div class="ar-cam-controls">
-          <button class="btn btn-sm btn-primary" id="btnToggleCam" onclick="toggleArCamera()">📷 Nyalakan Kamera</button>
-          <button class="btn btn-sm btn-outline" onclick="switchArCamera()">🔄 Putar</button>
-          <button class="btn btn-sm btn-outline" onclick="captureArPhoto()">📸 Foto</button>
-        </div>
-
-        <!-- Tombol Filter Wajah & APD -->
+        <!-- Tombol Info 6 APD Penting -->
         <div class="apd-buttons-grid">
-          <button class="btn-apd-toggle active" data-part="hat" onclick="toggleApdPart('hat', this)">🧢 Topi</button>
-          <button class="btn-apd-toggle active" data-part="goggles" onclick="toggleApdPart('goggles', this)">🥽 Kacamata</button>
-          <button class="btn-apd-toggle active" data-part="mask" onclick="toggleApdPart('mask', this)">😷 Masker</button>
-          <button class="btn-apd-toggle" data-part="clothes" onclick="showApdInfoOnly('clothes')">👕 Baju &amp; Celana</button>
-          <button class="btn-apd-toggle" data-part="gloves" onclick="showApdInfoOnly('gloves')">🧤 Sarung Tangan</button>
-          <button class="btn-apd-toggle" data-part="boots" onclick="showApdInfoOnly('boots')">🥾 Sepatu Boots</button>
+          <button class="btn-apd-toggle active" onclick="showApdInfoOnly('hat')">🧢 Topi / Caping</button>
+          <button class="btn-apd-toggle active" onclick="showApdInfoOnly('goggles')">🥽 Kacamata</button>
+          <button class="btn-apd-toggle active" onclick="showApdInfoOnly('mask')">😷 Masker</button>
+          <button class="btn-apd-toggle active" onclick="showApdInfoOnly('clothes')">👕 Baju &amp; Celana Panjang</button>
+          <button class="btn-apd-toggle active" onclick="showApdInfoOnly('gloves')">🧤 Sarung Tangan</button>
+          <button class="btn-apd-toggle active" onclick="showApdInfoOnly('boots')">🥾 Sepatu Boots</button>
         </div>
 
         <div class="card-materi" id="apdInfoBox">
-          <h4 id="apdInfoTitle">💡 Filter Kamera APD Aktif!</h4>
-          <p id="apdInfoDesc">Topi, Kacamata, dan Masker akan otomatis menempel di wajahmu saat kamera dinyalakan.</p>
+          <h4 id="apdInfoTitle">💡 APD Penting Pak Tani (Sesuai Standar)</h4>
+          <p id="apdInfoDesc">Pak Tani memakai baju &amp; celana panjang hijau, topi, kacamata, masker, sarung tangan, dan sepatu boots. Klik tombol di atas untuk melihat fungsinya!</p>
         </div>
       </section>
 

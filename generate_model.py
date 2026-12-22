@@ -402,13 +402,13 @@ def eval_bezier(p0, p1, p2, p3, steps=10):
 def generate_petani_model(out_path):
     b = GlbBuilder()
 
-    # Materials
-    mat_yellow = b.add_material("APD_Wearpack", 0.96, 0.76, 0.10, roughness=0.48, metallic=0.04)
-    mat_yellow_dark = b.add_material("APD_WearpackTrim", 0.85, 0.64, 0.06, roughness=0.55, metallic=0.05)
+    # Materials (Sesuai APD Sederhana Petani: Baju & Celana Panjang Hijau Tua, Topi Hijau, Sarung Tangan Tosca, Boots)
+    mat_yellow = b.add_material("APD_BajuPetani", 0.14, 0.36, 0.17, roughness=0.65, metallic=0.02)
+    mat_yellow_dark = b.add_material("APD_TopiCelana", 0.09, 0.24, 0.12, roughness=0.70, metallic=0.02)
     mat_skin = b.add_material("Skin_Face", 0.84, 0.66, 0.52, roughness=0.65, metallic=0.0)
-    mat_boots = b.add_material("APD_Boots", 0.13, 0.14, 0.16, roughness=0.35, metallic=0.08)
-    mat_boot_sole = b.add_material("APD_BootSole", 0.90, 0.68, 0.12, roughness=0.6, metallic=0.05)
-    mat_gloves = b.add_material("APD_NitrileGloves", 0.08, 0.48, 0.82, roughness=0.32, metallic=0.06)
+    mat_boots = b.add_material("APD_Boots", 0.10, 0.14, 0.11, roughness=0.35, metallic=0.08)
+    mat_boot_sole = b.add_material("APD_BootSole", 0.20, 0.22, 0.20, roughness=0.6, metallic=0.05)
+    mat_gloves = b.add_material("APD_NitrileGloves", 0.05, 0.55, 0.45, roughness=0.32, metallic=0.06)
     mat_respirator = b.add_material("APD_Respirator", 0.88, 0.90, 0.92, roughness=0.45, metallic=0.12)
     mat_filter = b.add_material("APD_RespiratorFilter", 0.22, 0.24, 0.28, roughness=0.55, metallic=0.25)
     mat_goggle_frame = b.add_material("Goggle_Frame", 0.16, 0.17, 0.20, roughness=0.35, metallic=0.20)
