@@ -190,57 +190,24 @@ function initFaceDetector() {
 }
 
 async function startArCamera() {
-  const video = document.getElementById('arVideo');
-  const canvasEl = document.getElementById('arCanvas');
-  const placeholder = document.getElementById('arCameraPlaceholder');
+  const video = document.getElementById('arBgVideo');
   const btnToggle = document.getElementById('btnToggleCam');
-  if (!video || !canvasEl) return;
+  if (!video) return;
 
   stopArCamera();
-  initFaceDetector();
 
   try {
     arStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: arFacingMode, width: { ideal: 640 }, height: { ideal: 720 } },
+      video: { facingMode: arFacingMode },
       audio: false
     });
     video.srcObject = arStream;
+    video.style.display = 'block';
     await video.play();
 
-    if (placeholder) placeholder.classList.add('hidden');
     if (btnToggle) btnToggle.innerText = '⏹️ Matikan Kamera';
-
     state.user.apdCompleted = true;
     saveUserData();
-
-    const ctxAr = canvasEl.getContext('2d');
-    let frameCount = 0;
-
-    async function renderArFrame() {
-      if (!arStream) return;
-      if (video.readyState >= 2) {
-        canvasEl.width = video.videoWidth || 360;
-        canvasEl.height = video.videoHeight || 420;
-
-        ctxAr.save();
-        if (arFacingMode === 'user') {
-          ctxAr.translate(canvasEl.width, 0);
-          ctxAr.scale(-1, 1);
-        }
-        ctxAr.drawImage(video, 0, 0, canvasEl.width, canvasEl.height);
-        ctxAr.restore();
-
-        // Jalankan face detection setiap 3 frame agar ringan di HP
-        frameCount++;
-        if (faceDetector && frameCount % 3 === 0) {
-          try { await faceDetector.send({ image: video }); } catch (_) {}
-        }
-
-        drawApdFaceFilter(ctxAr, canvasEl.width, canvasEl.height);
-      }
-      arAnimId = requestAnimationFrame(renderArFrame);
-    }
-    renderArFrame();
   } catch (err) {
     alert('Kamera tidak dapat diakses. Pastikan izin kamera diizinkan di browser dan menggunakan HTTPS.');
     console.error('Camera error:', err);
@@ -248,18 +215,17 @@ async function startArCamera() {
 }
 
 function stopArCamera() {
-  if (arAnimId) {
-    cancelAnimationFrame(arAnimId);
-    arAnimId = null;
-  }
+  const video = document.getElementById('arBgVideo');
+  const btnToggle = document.getElementById('btnToggleCam');
   if (arStream) {
     arStream.getTracks().forEach(t => t.stop());
     arStream = null;
   }
-  const placeholder = document.getElementById('arCameraPlaceholder');
-  const btnToggle = document.getElementById('btnToggleCam');
-  if (placeholder) placeholder.classList.remove('hidden');
-  if (btnToggle) btnToggle.innerText = '📷 Nyalakan Kamera';
+  if (video) {
+    video.srcObject = null;
+    video.style.display = 'none';
+  }
+  if (btnToggle) btnToggle.innerText = '📷 Nyalakan Kamera AR';
 }
 
 function toggleArCamera() {

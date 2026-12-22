@@ -486,10 +486,14 @@ def generate_petani_model(out_path, mode="benar"):
     b.add_capsule_limb((0.0, 1.442, 0.114), (0.028, 1.448, 0.108), 0.005, 0.005, mat_hair, sectors=6)
 
     if is_benar:
-        # Caping (Topi Kerucut Petani)
-        b.add_capsule_limb((0.0, 1.56, 0.0), (0.0, 1.72, 0.0), 0.22, 0.02, mat_caping, sectors=20)
-        # Masker Kain/Medis
-        b.add_ellipsoid(0.0, 1.45, 0.105, 0.062, 0.042, 0.036, mat_respirator, rings=10, sectors=14)
+        # Caping (Topi Kerucut tipis di atas kepala, tidak menutupi wajah)
+        b.add_lofted_tube(
+            [(0.0, 1.59, 0.0), (0.0, 1.66, 0.0), (0.0, 1.73, 0.0)],
+            [0.21, 0.11, 0.015],
+            mat_caping, sectors=20, cap_start=False, cap_end=True
+        )
+        # Masker Kain/Medis menempel rapi di mulut & hidung
+        b.add_ellipsoid(0.0, 1.45, 0.108, 0.052, 0.036, 0.024, mat_respirator, rings=10, sectors=14)
 
     # ==========================================================
     # 3. LEGS (CELANA PANJANG VS CELANA PENDEK) & BOOTS VS BARE FEET
