@@ -370,13 +370,13 @@ function switchArModel(mode) {
   });
 
   if (mode === 'benar') {
-    viewer.setAttribute('src', 'assets/models/petani_apd_benar.glb');
+    viewer.setAttribute('src', 'assets/models/petani_apd_benar.glb?v=3.1.1');
     viewer.setAttribute('alt', 'Model 3D Pak Tani dengan APD lengkap');
     badge.classList.remove('is-danger');
     badgeText.textContent = 'Pakai APD Lengkap';
     desc.textContent = 'Pak Tani memakai caping, kacamata, masker, baju dan celana panjang, sarung tangan, dan sepatu bot. Aman dari racun pestisida!';
   } else {
-    viewer.setAttribute('src', 'assets/models/petani_apd_salah.glb');
+    viewer.setAttribute('src', 'assets/models/petani_apd_salah.glb?v=3.1.1');
     viewer.setAttribute('alt', 'Model 3D Pak Tani tanpa pengamanan');
     badge.classList.add('is-danger');
     badgeText.textContent = 'Tanpa Pengamanan!';

@@ -5,7 +5,7 @@
  */
 'use strict';
 
-const CACHE_NAME = 'agrisafe-kids-v3.1.0';
+const CACHE_NAME = 'agrisafe-kids-v3.1.1';
 
 const CORE_ASSETS = [
   './',
@@ -16,8 +16,8 @@ const CORE_ASSETS = [
   './assets/images/icon-192.png',
   './assets/images/icon-512.png',
   './assets/images/leaf_logo.svg',
-  './assets/models/petani_apd_benar.glb',
-  './assets/models/petani_apd_salah.glb'
+  './assets/models/petani_apd_benar.glb?v=3.1.1',
+  './assets/models/petani_apd_salah.glb?v=3.1.1'
 ];
 
 self.addEventListener('install', (event) => {
