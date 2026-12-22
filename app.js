@@ -39,9 +39,9 @@ const state = {
     apdCompleted: false
   },
   apdEquipped: {
-    hat: false,
-    goggles: false,
-    mask: false,
+    hat: true,
+    goggles: true,
+    mask: true,
     clothes: false,
     gloves: false,
     boots: false
@@ -138,6 +138,10 @@ function navigateTo(viewId) {
     stopWindAnimation();
   }
 
+  if (viewId !== 'view-apd-game') {
+    stopArCamera();
+  }
+
   if (viewId === 'view-quiz' && state.quiz.currentIndex === 0 && state.quiz.selectedOption === null) {
     renderCurrentQuestion();
   }
@@ -159,46 +163,213 @@ function updateNavState(viewId) {
   }
 }
 
-// GAME 2D PASANG APD PAK TANI
+// FILTER KAMERA AR ALA IG (APD PAK TANI)
+let arStream = null;
+let arAnimId = null;
+let arFacingMode = 'user';
+let faceDetector = null;
+let latestFaceBox = null;
+
+function initFaceDetector() {
+  if (faceDetector || typeof FaceDetection === 'undefined') return;
+  try {
+    faceDetector = new FaceDetection({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/${file}`
+    });
+    faceDetector.setOptions({ model: 'short', minDetectionConfidence: 0.5 });
+    faceDetector.onResults((results) => {
+      if (results.detections && results.detections.length > 0) {
+        latestFaceBox = results.detections[0].boundingBox;
+      } else {
+        latestFaceBox = null;
+      }
+    });
+  } catch (e) {
+    console.warn('FaceDetection init fallback:', e);
+  }
+}
+
+async function startArCamera() {
+  const video = document.getElementById('arVideo');
+  const canvasEl = document.getElementById('arCanvas');
+  const placeholder = document.getElementById('arCameraPlaceholder');
+  const btnToggle = document.getElementById('btnToggleCam');
+  if (!video || !canvasEl) return;
+
+  stopArCamera();
+  initFaceDetector();
+
+  try {
+    arStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: arFacingMode, width: { ideal: 640 }, height: { ideal: 720 } },
+      audio: false
+    });
+    video.srcObject = arStream;
+    await video.play();
+
+    if (placeholder) placeholder.classList.add('hidden');
+    if (btnToggle) btnToggle.innerText = '⏹️ Matikan Kamera';
+
+    state.user.apdCompleted = true;
+    saveUserData();
+
+    const ctxAr = canvasEl.getContext('2d');
+    let frameCount = 0;
+
+    async function renderArFrame() {
+      if (!arStream) return;
+      if (video.readyState >= 2) {
+        canvasEl.width = video.videoWidth || 360;
+        canvasEl.height = video.videoHeight || 420;
+
+        ctxAr.save();
+        if (arFacingMode === 'user') {
+          ctxAr.translate(canvasEl.width, 0);
+          ctxAr.scale(-1, 1);
+        }
+        ctxAr.drawImage(video, 0, 0, canvasEl.width, canvasEl.height);
+        ctxAr.restore();
+
+        // Jalankan face detection setiap 3 frame agar ringan di HP
+        frameCount++;
+        if (faceDetector && frameCount % 3 === 0) {
+          try { await faceDetector.send({ image: video }); } catch (_) {}
+        }
+
+        drawApdFaceFilter(ctxAr, canvasEl.width, canvasEl.height);
+      }
+      arAnimId = requestAnimationFrame(renderArFrame);
+    }
+    renderArFrame();
+  } catch (err) {
+    alert('Kamera tidak dapat diakses. Pastikan izin kamera diizinkan di browser dan menggunakan HTTPS.');
+    console.error('Camera error:', err);
+  }
+}
+
+function stopArCamera() {
+  if (arAnimId) {
+    cancelAnimationFrame(arAnimId);
+    arAnimId = null;
+  }
+  if (arStream) {
+    arStream.getTracks().forEach(t => t.stop());
+    arStream = null;
+  }
+  const placeholder = document.getElementById('arCameraPlaceholder');
+  const btnToggle = document.getElementById('btnToggleCam');
+  if (placeholder) placeholder.classList.remove('hidden');
+  if (btnToggle) btnToggle.innerText = '📷 Nyalakan Kamera';
+}
+
+function toggleArCamera() {
+  if (arStream) {
+    stopArCamera();
+  } else {
+    startArCamera();
+  }
+}
+
+function switchArCamera() {
+  arFacingMode = arFacingMode === 'user' ? 'environment' : 'user';
+  if (arStream) startArCamera();
+}
+
+function captureArPhoto() {
+  const canvasEl = document.getElementById('arCanvas');
+  if (!canvasEl || !arStream) {
+    alert('Nyalakan kamera terlebih dahulu untuk mengambil foto!');
+    return;
+  }
+  const link = document.createElement('a');
+  link.download = `AgriSafe-Filter-${Date.now()}.png`;
+  link.href = canvasEl.toDataURL('image/png');
+  link.click();
+}
+
+function drawApdFaceFilter(ctxAr, w, h) {
+  // Gunakan koordinat wajah dari MediaPipe, atau fallback ke tengah layar
+  let cx = w * 0.5;
+  let cy = h * 0.45;
+  let fw = w * 0.42;
+  let fh = h * 0.38;
+
+  if (latestFaceBox) {
+    const rawX = latestFaceBox.xCenter;
+    cx = (arFacingMode === 'user' ? (1 - rawX) : rawX) * w;
+    cy = latestFaceBox.yCenter * h;
+    fw = latestFaceBox.width * w;
+    fh = latestFaceBox.height * h;
+  }
+
+  // 1. Topi Hijau Pak Tani
+  if (state.apdEquipped.hat) {
+    ctxAr.save();
+    ctxAr.fillStyle = '#2e7d32';
+    ctxAr.beginPath();
+    ctxAr.ellipse(cx, cy - fh * 0.48, fw * 0.62, fh * 0.32, 0, Math.PI, 0);
+    ctxAr.fill();
+    ctxAr.fillStyle = '#1b5e20';
+    ctxAr.beginPath();
+    ctxAr.roundRect(cx - fw * 0.68, cy - fh * 0.5, fw * 1.36, fh * 0.12, 8);
+    ctxAr.fill();
+    ctxAr.restore();
+  }
+
+  // 2. Kacamata Pelindung
+  if (state.apdEquipped.goggles) {
+    ctxAr.save();
+    const eyeY = cy - fh * 0.14;
+    const lensW = fw * 0.34;
+    const lensH = fh * 0.2;
+    ctxAr.fillStyle = 'rgba(129, 212, 250, 0.45)';
+    ctxAr.strokeStyle = '#0277bd';
+    ctxAr.lineWidth = Math.max(3, fw * 0.025);
+    ctxAr.beginPath();
+    ctxAr.roundRect(cx - fw * 0.38, eyeY - lensH / 2, lensW, lensH, 8);
+    ctxAr.roundRect(cx + fw * 0.04, eyeY - lensH / 2, lensW, lensH, 8);
+    ctxAr.fill();
+    ctxAr.stroke();
+    ctxAr.beginPath();
+    ctxAr.moveTo(cx - fw * 0.04, eyeY);
+    ctxAr.lineTo(cx + fw * 0.04, eyeY);
+    ctxAr.stroke();
+    ctxAr.restore();
+  }
+
+  // 3. Masker Pelindung
+  if (state.apdEquipped.mask) {
+    ctxAr.save();
+    const maskY = cy + fh * 0.18;
+    const maskW = fw * 0.72;
+    const maskH = fh * 0.36;
+    ctxAr.fillStyle = '#ffffff';
+    ctxAr.strokeStyle = '#90a4ae';
+    ctxAr.lineWidth = Math.max(2, fw * 0.015);
+    ctxAr.beginPath();
+    ctxAr.roundRect(cx - maskW / 2, maskY - maskH / 2, maskW, maskH, 12);
+    ctxAr.fill();
+    ctxAr.stroke();
+    ctxAr.restore();
+  }
+}
+
 function toggleApdPart(part, btnEl) {
-  const isNowActive = !state.apdEquipped[part];
-  state.apdEquipped[part] = isNowActive;
-
-  const svgLayer = document.getElementById(`apd-${part}`);
-  if (svgLayer) {
-    svgLayer.classList.toggle('hidden', !isNowActive);
-  }
-  if (btnEl) {
-    btnEl.classList.toggle('active', isNowActive);
-  }
-
+  state.apdEquipped[part] = !state.apdEquipped[part];
+  if (btnEl) btnEl.classList.toggle('active', state.apdEquipped[part]);
   const info = APD_DETAILS[part];
   if (info) {
     document.getElementById('apdInfoTitle').innerText = info.title;
     document.getElementById('apdInfoDesc').innerText = info.desc;
   }
-
-  const equippedCount = Object.values(state.apdEquipped).filter(Boolean).length;
-  document.getElementById('apdCountText').innerText = `${equippedCount} / 6`;
-
-  if (equippedCount === 6) {
-    document.getElementById('apdInfoTitle').innerText = "🎉 Hebat! Semua APD Sudah Terpasang!";
-    document.getElementById('apdInfoDesc').innerText = "Pak Tani sekarang sudah aman untuk bekerja di kebun. Kamu pintar sekali!";
-    state.user.apdCompleted = true;
-    saveUserData();
-  }
 }
 
-function resetApdGame() {
-  Object.keys(state.apdEquipped).forEach(part => {
-    state.apdEquipped[part] = false;
-    const svgLayer = document.getElementById(`apd-${part}`);
-    if (svgLayer) svgLayer.classList.add('hidden');
-  });
-  document.querySelectorAll('.btn-apd-toggle').forEach(b => b.classList.remove('active'));
-  document.getElementById('apdCountText').innerText = "0 / 6";
-  document.getElementById('apdInfoTitle').innerText = "💡 Klik salah satu tombol APD di atas!";
-  document.getElementById('apdInfoDesc').innerText = "Bantu Pak Tani memakai 6 perlengkapan pelindung sederhana agar aman saat bekerja di kebun.";
+function showApdInfoOnly(part) {
+  const info = APD_DETAILS[part];
+  if (info) {
+    document.getElementById('apdInfoTitle').innerText = info.title;
+    document.getElementById('apdInfoDesc').innerText = info.desc;
+  }
 }
 
 // SIMULASI ARAH ANGIN

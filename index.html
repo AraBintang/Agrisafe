@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <!-- MediaPipe Face Detection untuk Filter Kamera ala IG -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
 </head>
 <body>
   <div class="mobile-container">
@@ -141,114 +143,52 @@
         </button>
       </section>
 
-      <!-- VIEW 3: GAME & SIMULASI 2D APD PAK TANI -->
+      <!-- VIEW 3: FILTER KAMERA AR ALA IG (APD PAK TANI) -->
       <section id="view-apd-game" class="app-view">
         <div class="view-header">
           <button class="btn-back" onclick="navigateTo('view-home')">←</button>
-          <h2>APD Pak Tani (2D Interaktif)</h2>
+          <h2>Filter Kamera APD Pak Tani</h2>
         </div>
 
         <div class="ar-guide-box">
-          <p><strong>🎮 Ayo Bantu Pak Tani!</strong> Klik tombol APD di bawah untuk memasangkannya ke Pak Tani, lalu lihat fungsinya:</p>
+          <p><strong>📷 Filter Wajah AR:</strong> Nyalakan kamera, arahkan ke wajahmu, lalu klik <strong>Topi, Kacamata, atau Masker</strong> untuk mencobanya langsung seperti filter IG!</p>
         </div>
 
-        <!-- Karakter 2D SVG Pak Tani -->
-        <div class="farmer-stage">
-          <svg id="farmerSvg" viewBox="0 0 260 320" class="farmer-svg" xmlns="http://www.w3.org/2000/svg">
-            <!-- Langit & Rumput -->
-            <rect width="260" height="250" fill="#e3f2fd" rx="16"/>
-            <rect y="250" width="260" height="70" fill="#81c784"/>
-            <circle cx="220" cy="42" r="22" fill="#fdd835"/>
+        <!-- Stage Kamera Filter AR -->
+        <div class="ar-camera-stage">
+          <video id="arVideo" playsinline autoplay muted style="display: none;"></video>
+          <canvas id="arCanvas" width="360" height="420"></canvas>
 
-            <!-- Badan Dasar (Kaos biasa sebelum pakai APD baju panjang) -->
-            <rect x="95" y="125" width="70" height="80" rx="12" fill="#e0e0e0"/>
-            <!-- Celana Dasar -->
-            <rect x="100" y="200" width="26" height="65" rx="6" fill="#90a4ae"/>
-            <rect x="134" y="200" width="26" height="65" rx="6" fill="#90a4ae"/>
-
-            <!-- Lengan Dasar -->
-            <rect x="70" y="130" width="22" height="60" rx="10" fill="#ffcc80"/>
-            <rect x="168" y="130" width="22" height="60" rx="10" fill="#ffcc80"/>
-
-            <!-- Kepala & Wajah -->
-            <rect x="120" y="105" width="20" height="22" fill="#ffcc80"/>
-            <circle cx="130" cy="82" r="30" fill="#ffcc80"/>
-            <!-- Mata -->
-            <circle cx="119" cy="78" r="3.5" fill="#37474f"/>
-            <circle cx="141" cy="78" r="3.5" fill="#37474f"/>
-            <!-- Senyum -->
-            <path d="M 120 92 Q 130 100 140 92" stroke="#5d4037" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-
-            <!-- Kaki Telanjang/Sandal sebelum Boots -->
-            <ellipse cx="113" cy="272" rx="14" ry="8" fill="#ffcc80"/>
-            <ellipse cx="147" cy="272" rx="14" ry="8" fill="#ffcc80"/>
-
-            <!-- LAYER APD 1: Baju Lengan Panjang & Celana Panjang -->
-            <g id="apd-clothes" class="apd-layer hidden">
-              <rect x="93" y="123" width="74" height="82" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="2"/>
-              <rect x="68" y="128" width="25" height="60" rx="10" fill="#2e7d32"/>
-              <rect x="167" y="128" width="25" height="60" rx="10" fill="#2e7d32"/>
-              <rect x="98" y="198" width="28" height="68" rx="6" fill="#5d4037"/>
-              <rect x="134" y="198" width="28" height="68" rx="6" fill="#5d4037"/>
-            </g>
-
-            <!-- LAYER APD 2: Topi Hijau -->
-            <g id="apd-hat" class="apd-layer hidden">
-              <path d="M 98 68 Q 130 34 162 68 Z" fill="#2e7d32"/>
-              <rect x="94" y="64" width="78" height="9" rx="4" fill="#1b5e20"/>
-            </g>
-
-            <!-- LAYER APD 3: Kacamata Pelindung -->
-            <g id="apd-goggles" class="apd-layer hidden">
-              <rect x="106" y="70" width="21" height="15" rx="4" fill="rgba(129,212,250,0.65)" stroke="#0277bd" stroke-width="2"/>
-              <rect x="133" y="70" width="21" height="15" rx="4" fill="rgba(129,212,250,0.65)" stroke="#0277bd" stroke-width="2"/>
-              <line x1="127" y1="77" x2="133" y2="77" stroke="#0277bd" stroke-width="2"/>
-            </g>
-
-            <!-- LAYER APD 4: Masker -->
-            <g id="apd-mask" class="apd-layer hidden">
-              <rect x="112" y="85" width="36" height="22" rx="8" fill="#ffffff" stroke="#b0bec5" stroke-width="1.5"/>
-              <line x1="100" y1="88" x2="112" y2="92" stroke="#90a4ae" stroke-width="1.5"/>
-              <line x1="160" y1="88" x2="148" y2="92" stroke="#90a4ae" stroke-width="1.5"/>
-            </g>
-
-            <!-- LAYER APD 5: Sarung Tangan -->
-            <g id="apd-gloves" class="apd-layer hidden">
-              <circle cx="80" cy="192" r="12" fill="#263238"/>
-              <circle cx="180" cy="192" r="12" fill="#263238"/>
-            </g>
-
-            <!-- LAYER APD 6: Sepatu Boots Karet -->
-            <g id="apd-boots" class="apd-layer hidden">
-              <path d="M 98 258 L 126 258 L 126 280 L 92 280 Q 92 268 98 258 Z" fill="#212121"/>
-              <path d="M 134 258 L 162 258 L 168 280 L 134 280 Z" fill="#212121"/>
-            </g>
-          </svg>
-
-          <div class="apd-progress-pill" id="apdProgressPill">
-            APD Terpasang: <strong id="apdCountText">0 / 6</strong>
+          <div id="arCameraPlaceholder" class="ar-placeholder">
+            <span class="ar-cam-icon">📷</span>
+            <p>Kamera belum aktif</p>
+            <button class="btn btn-hero" onclick="startArCamera()">
+              Nyalakan Kamera Filter
+            </button>
           </div>
         </div>
 
-        <!-- Tombol Pasang APD -->
+        <!-- Kontrol Kamera -->
+        <div class="ar-cam-controls">
+          <button class="btn btn-sm btn-primary" id="btnToggleCam" onclick="toggleArCamera()">📷 Nyalakan Kamera</button>
+          <button class="btn btn-sm btn-outline" onclick="switchArCamera()">🔄 Putar</button>
+          <button class="btn btn-sm btn-outline" onclick="captureArPhoto()">📸 Foto</button>
+        </div>
+
+        <!-- Tombol Filter Wajah & APD -->
         <div class="apd-buttons-grid">
-          <button class="btn-apd-toggle" data-part="hat" onclick="toggleApdPart('hat', this)">🧢 Topi</button>
-          <button class="btn-apd-toggle" data-part="goggles" onclick="toggleApdPart('goggles', this)">🥽 Kacamata</button>
-          <button class="btn-apd-toggle" data-part="mask" onclick="toggleApdPart('mask', this)">😷 Masker</button>
-          <button class="btn-apd-toggle" data-part="clothes" onclick="toggleApdPart('clothes', this)">👕 Baju &amp; Celana Panjang</button>
-          <button class="btn-apd-toggle" data-part="gloves" onclick="toggleApdPart('gloves', this)">🧤 Sarung Tangan</button>
-          <button class="btn-apd-toggle" data-part="boots" onclick="toggleApdPart('boots', this)">🥾 Sepatu Boots</button>
+          <button class="btn-apd-toggle active" data-part="hat" onclick="toggleApdPart('hat', this)">🧢 Topi</button>
+          <button class="btn-apd-toggle active" data-part="goggles" onclick="toggleApdPart('goggles', this)">🥽 Kacamata</button>
+          <button class="btn-apd-toggle active" data-part="mask" onclick="toggleApdPart('mask', this)">😷 Masker</button>
+          <button class="btn-apd-toggle" data-part="clothes" onclick="showApdInfoOnly('clothes')">👕 Baju &amp; Celana</button>
+          <button class="btn-apd-toggle" data-part="gloves" onclick="showApdInfoOnly('gloves')">🧤 Sarung Tangan</button>
+          <button class="btn-apd-toggle" data-part="boots" onclick="showApdInfoOnly('boots')">🥾 Sepatu Boots</button>
         </div>
 
-        <!-- Kotak Penjelasan APD yang Diklik -->
         <div class="card-materi" id="apdInfoBox">
-          <h4 id="apdInfoTitle">💡 Klik salah satu tombol APD di atas!</h4>
-          <p id="apdInfoDesc">Bantu Pak Tani memakai 6 perlengkapan pelindung sederhana agar aman saat bekerja di kebun.</p>
+          <h4 id="apdInfoTitle">💡 Filter Kamera APD Aktif!</h4>
+          <p id="apdInfoDesc">Topi, Kacamata, dan Masker akan otomatis menempel di wajahmu saat kamera dinyalakan.</p>
         </div>
-
-        <button class="btn btn-outline btn-full" onclick="resetApdGame()">
-          🔄 Lepas Semua &amp; Ulangi
-        </button>
       </section>
 
       <!-- VIEW 4: SIMULASI ARAH ANGIN -->
